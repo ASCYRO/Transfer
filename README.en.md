@@ -4,30 +4,36 @@
 
 A file transfer client for Linux with support for SFTP, FTPS, NAS devices, GitHub and Nextcloud.
 
-**[Release 0.5.2](https://github.com/ASCYRO/Transfer/releases/tag/v0.5.2)** · [Installation](#installation) · [Screenshots](#screenshots) · [Building packages](#building-packages) · [Tests](#tests)
+**[Release 0.6.0](https://github.com/ASCYRO/Transfer/releases/tag/v0.6.0)** · [Installation](#installation) · [Screenshots](#screenshots) · [Building packages](#building-packages) · [Tests](#tests)
 
 Transfer shows local files on the left and the connected server on the right. Select files or folders and drag them to the other pane. Before the transfer starts, you can review which files will be added or replaced. You confirm each upload in the app.
 
-![Local files and an SFTP server side by side in Transfer](docs/images/transfer-hell.png)
+![Local files and an SFTP server side by side in Transfer](docs/images/transfer-hell-en.png)
+
+## Language
+
+Transfer 0.6.0 uses your system language by default. Choose **Language / Sprache** in the menu, select **English**, **Deutsch** or **System**, then save and reopen Transfer. The interface and searchable offline help use the same language. Press **F1** in a connection dialog to open the relevant guide.
+
+![Language settings in Transfer](docs/images/transfer-language-en.png)
 
 ## Installation
 
 Transfer runs as a standalone Linux application. The links below download packages directly from the GitHub release. These locally built packages have no separate package signatures and do not add an update repository.
 
-| System | Download version 0.5.2 |
+| System | Download version 0.6.0 |
 | --- | --- |
-| Debian and Ubuntu | [Download the DEB](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/ascyro-transfer_0.5.2-1_all.deb) |
-| Fedora | [Download the RPM](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/ascyro-transfer-0.5.2-1.noarch.rpm) |
-| Other Linux distributions | [Download the TAR.XZ archive with the installation script](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/transfer-0.5.2.tar.xz) |
+| Debian and Ubuntu | [Download the DEB](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/ascyro-transfer_0.6.0-1_all.deb) |
+| Fedora | [Download the RPM](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/ascyro-transfer-0.6.0-1.noarch.rpm) |
+| Other Linux distributions | [Download the TAR.XZ archive with the installation script](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/transfer-0.6.0.tar.xz) |
 
-Save [SHA256SUMS](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/SHA256SUMS) in the same folder as your download. Run `sha256sum --ignore-missing -c SHA256SUMS` there to verify the files. When updating, use the same installation method whenever possible.
+Save [SHA256SUMS](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/SHA256SUMS) in the same folder as your download. Run `sha256sum --ignore-missing -c SHA256SUMS` there to verify the files. When updating, use the same installation method whenever possible.
 
 ## Debian and Ubuntu
 
 Open a terminal in the download folder and install the DEB with APT. APT resolves the package dependencies for you.
 
 ```sh
-sudo apt install ./ascyro-transfer_0.5.2-1_all.deb
+sudo apt install ./ascyro-transfer_0.6.0-1_all.deb
 ```
 
 To uninstall, run `sudo apt remove ascyro-transfer`.
@@ -35,7 +41,7 @@ To uninstall, run `sudo apt remove ascyro-transfer`.
 ## Fedora
 
 ```sh
-sudo dnf install ./ascyro-transfer-0.5.2-1.noarch.rpm
+sudo dnf install ./ascyro-transfer-0.6.0-1.noarch.rpm
 ```
 
 The RPM uses Fedora package names. To uninstall, run `sudo dnf remove ascyro-transfer`.
@@ -45,14 +51,14 @@ The RPM uses Fedora package names. To uninstall, run `sudo dnf remove ascyro-tra
 You need Python 3.11 or later at `/usr/bin/python3`, PyGObject, GTK 4.8 or later, libsecret with GObject Introspection, Paramiko 2.12 or later, CA certificates, SVG support and Adwaita icons. Your graphical D-Bus session must provide a Secret Service that you can unlock, such as GNOME Keyring. A full GNOME desktop is optional.
 
 ```sh
-tar -xf transfer-0.5.2.tar.xz
-cd transfer-0.5.2
+tar -xf transfer-0.6.0.tar.xz
+cd transfer-0.6.0
 ./install-user.sh
 ```
 
 The installer checks the Python dependencies and installs Transfer for your account only. To try it without installing, run `/usr/bin/python3 -IB main.py` from the extracted folder.
 
-To uninstall, run `~/.local/opt/ascyro-transfer/uninstall-user.sh`. Saved profiles stay in your keyring. To delete specific profiles, choose **Server entfernen** (Remove server) before uninstalling.
+To uninstall, run `~/.local/opt/ascyro-transfer/uninstall-user.sh`. Saved profiles stay in your keyring. To delete specific profiles, choose **Remove server** before uninstalling.
 
 ## In-app help
 
@@ -60,9 +66,9 @@ Open the offline help with the question mark button, the menu or **F1**. In the 
 
 ## GitHub and Nextcloud
 
-Choose **＋ Verbindung** (Add connection) and select the service. Press **F1** for setup instructions. Transfer stores the profile and its token or app password in your keyring.
+Choose **＋ Connection** and select the service. Press **F1** for setup instructions. Transfer stores the profile and its token or app password in your keyring.
 
-Choose **Verbindung testen** (Test connection). The result above the buttons tells you whether Transfer can read the starting folder. This test does not check write access. Choose **Speichern** (Save), then **Verbinden** (Connect).
+Choose **Test connection**. The result above the buttons tells you whether Transfer can read the starting folder. This test does not check write access. Choose **Save**, then **Connect**.
 
 ### GitHub
 
@@ -70,7 +76,7 @@ Enter `owner/repository` or the GitHub URL in the Repository field. Leave Branch
 
 You can read public repositories without a token. For private content, use a fine-grained personal access token with **Contents** permission for the selected repository. Enable write access for uploads.
 
-Before choosing **Commit erstellen** (Create commit), check the branch and review all files, including hidden files, for secrets. Each upload that changes files creates one commit and may trigger workflows. Transfer does not synchronize Git history. Files are limited to 100 MiB each. Empty directories, symbolic links and `.git` directories are excluded.
+Before choosing **Create commit**, check the branch and review all files, including hidden files, for secrets. Each upload that changes files creates one commit and may trigger workflows. Transfer does not synchronize Git history. Files are limited to 100 MiB each. Empty directories, symbolic links and `.git` directories are excluded.
 
 ### Nextcloud
 
@@ -78,11 +84,11 @@ Enter the HTTPS base URL including the installation path, or use the WebDAV URL 
 
 ## Saving a NAS share
 
-1. Open **＋ Verbindung** (Add connection) and select **NAS (SMB)**.
+1. Open **＋ Connection** and select **NAS (SMB)**.
 2. Name the profile, for example **Family NAS**. Enter only the device name or IP address in the NAS address field. The default port is 445.
 3. For `smb://nas.local/Photos/Trips`, enter `nas.local` as the address, `Photos` as the share and `/Trips` as the starting folder. Use `/` to open the root of the share.
-4. Enter your NAS username and password. To include a domain, use `DOMAIN\username`. Choose **Verbindung testen** (Test connection) to check read access, then **Speichern** (Save).
-5. Select the profile and choose **Verbinden** (Connect). You can save a separate profile for each share.
+4. Enter your NAS username and password. To include a domain, use `DOMAIN\username`. Choose **Test connection** to check read access, then **Save**.
+5. Select the profile and choose **Connect**. You can save a separate profile for each share.
 
 SMB requires PySMBC (`python3-smbc` on Debian and Fedora) and an active SMB service on the NAS. You do not need to mount the share. Transfer does not enforce SMB encryption. **Use SMB only on a trusted network or over a VPN.** All paths, including the value of `--target`, are relative to the selected share.
 
@@ -92,7 +98,7 @@ Launch Transfer from the application menu or run `transfer`. For a per-user inst
 
 ### SFTP and FTPS
 
-Choose **＋ Verbindung** (Add connection). Enter a profile name, a hostname without a URL scheme, the port, your username and password, and absolute paths for the starting folders. **Verbindung testen** (Test connection) also checks whether the remote folder is readable.
+Choose **＋ Connection**. Enter a profile name, a hostname without a URL scheme, the port, your username and password, and absolute paths for the starting folders. **Test connection** also checks whether the remote folder is readable.
 
 - **SFTP** — On first connection, compare the SHA256 fingerprint with the one supplied by the server administrator. Transfer blocks changed host keys. Verify the new key independently before creating a new profile. Replacing existing files requires the OpenSSH `posix-rename` extension.
 - **FTPS** — Transfer uses explicit TLS, passive data connections and MLSD.
@@ -133,11 +139,11 @@ Run `./test.sh "$PWD/qa"` to test Transfer with Xvfb, a separate D-Bus session, 
 
 | Setting up connections | Managing files |
 | --- | --- |
-| ![GitHub repository and branch selection](docs/images/transfer-github.png) | ![Transfer in dark mode](docs/images/transfer-dunkel.png) |
-| ![Nextcloud over WebDAV](docs/images/transfer-nextcloud.png) | ![Successful connection test with sample data](docs/images/transfer-test.png) |
-| ![Saving a NAS share](docs/images/transfer-nas.png) | ![NAS shares in the help viewer](docs/images/transfer-hilfe-nas.png) |
+| ![GitHub repository and branch selection](docs/images/transfer-github-en.png) | ![Transfer in dark mode](docs/images/transfer-dunkel-en.png) |
+| ![Nextcloud over WebDAV](docs/images/transfer-nextcloud-en.png) | ![Successful connection test with sample data](docs/images/transfer-test-en.png) |
+| ![Saving a NAS share](docs/images/transfer-nas-en.png) | ![NAS shares in the help viewer](docs/images/transfer-hilfe-nas-en.png) |
 
-![Built-in offline help](docs/images/transfer-hilfe.png)
+![Built-in offline help](docs/images/transfer-hilfe-en.png)
 
 ## Project
 

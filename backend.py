@@ -1,4 +1,5 @@
 """Profile storage, network adapters and reviewed transfer plans."""
+from transfer_language import tr
 import base64
 import datetime
 import ftplib
@@ -40,33 +41,33 @@ def profiles():
 def save(profile):
     uid = profile["id"]
     if profiles().get(profile["name"], uid) != uid:
-        raise Problem("Dieser Verbindungsname ist bereits vergeben.")
+        raise Problem(tr("Dieser Verbindungsname ist bereits vergeben."))
     if not Secret.password_store_sync(SCHEMA, {"id": uid}, Secret.COLLECTION_DEFAULT,
                                       profile["name"], json.dumps(profile), None):
-        raise Problem("Speichern im Schlüsselbund fehlgeschlagen.")
+        raise Problem(tr("Speichern im Schlüsselbund fehlgeschlagen."))
 
 
 def load(uid):
     raw = Secret.password_lookup_sync(SCHEMA, {"id": uid}, None)
     if not raw:
-        raise Problem("Bitte den Schlüsselbund entsperren.")
+        raise Problem(tr("Bitte den Schlüsselbund entsperren."))
     return json.loads(raw)
 
 
 def forget(uid):
     if not Secret.password_clear_sync(SCHEMA, {"id": uid}, None):
-        raise Problem("Profil konnte nicht entfernt werden.")
+        raise Problem(tr("Profil konnte nicht entfernt werden."))
 
 
 def clean(name):
     if not name or name in (".", "..") or "/" in name or any(ord(c) < 32 for c in name):
-        raise Problem("Unzulässiger Dateiname.")
+        raise Problem(tr("Unzulässiger Dateiname."))
     return name
 
 
 def absolute(p):
     if not p.startswith("/") or ".." in p.split("/") or any(ord(c) < 32 for c in p):
-        raise Problem("Bitte einen absoluten Pfad ohne „..“ angeben.")
+        raise Problem(tr("Bitte einen absoluten Pfad ohne „..“ angeben."))
     return "/" + path.normpath(p).lstrip("/")
 
 
@@ -115,7 +116,7 @@ class Pinned(paramiko.MissingHostKeyPolicy):
         if not self.expected:
             raise UnknownKey(fingerprint)
         if not hmac.compare_digest(self.expected, fingerprint):
-            raise Problem("SSH-Schlüssel hat sich geändert. Verbindung blockiert.")
+            raise Problem(tr("SSH-Schlüssel hat sich geändert. Verbindung blockiert."))
 
 
 class SFTP:
@@ -139,7 +140,7 @@ class SFTP:
 
     def listing(self, folder):
         if not stat.S_ISDIR(self.s.lstat(folder).st_mode):
-            raise Problem("Ungültiger Serverordner.")
+            raise Problem(tr("Ungültiger Serverordner."))
         for info in self.s.listdir_attr(folder):
             e = entry(info.filename, info)
             if e:
@@ -241,11 +242,11 @@ def smb_root(host, share):
         try:
             host = f"[{ipaddress.IPv6Address(host.removeprefix('[').removesuffix(']'))}]"
         except ValueError:
-            raise Problem("Bitte nur die NAS-Adresse ohne Protokoll und Pfad eingeben.") from None
+            raise Problem(tr("Bitte nur die NAS-Adresse ohne Protokoll und Pfad eingeben.")) from None
     elif not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", host):
-        raise Problem("Bitte nur den NAS-Namen oder die IP-Adresse eingeben.")
+        raise Problem(tr("Bitte nur den NAS-Namen oder die IP-Adresse eingeben."))
     if not share or share != share.strip() or "\\" in share or ":" in share:
-        raise Problem("Bitte den Freigabenamen ohne Pfad eingeben.")
+        raise Problem(tr("Bitte den Freigabenamen ohne Pfad eingeben."))
     return "smb://" + host + "/" + quote(clean(share), safe="")
 
 
@@ -256,11 +257,11 @@ class SMB:
         try:
             import smbc
         except ImportError:
-            raise Problem("Für NAS-Verbindungen bitte python3-smbc (PySMBC) installieren.") from None
+            raise Problem(tr("Für NAS-Verbindungen bitte python3-smbc (PySMBC) installieren.")) from None
         self.root = smb_root(p["host"], p["share"])
         domain, _, user = p["user"].rpartition("\\")
         if not user:
-            raise Problem("Bitte einen Benutzernamen für die Freigabe angeben.")
+            raise Problem(tr("Bitte einen Benutzernamen für die Freigabe angeben."))
 
         def auth(server, share, workgroup, *_):
             if server.strip("[]").casefold() != p["host"].strip("[]").casefold():
@@ -280,7 +281,7 @@ class SMB:
     def url(self, filename):
         from urllib.parse import quote
         if "\\" in filename or ":" in filename:
-            raise Problem("Backslash und Doppelpunkt sind im NAS-Pfad nicht zulässig.")
+            raise Problem(tr("Backslash und Doppelpunkt sind im NAS-Pfad nicht zulässig."))
         return self.root + quote(absolute(filename), safe="/")
 
     def listing(self, folder):
@@ -309,7 +310,7 @@ class SMB:
             except self.smbc.NoEntryError:
                 pass
             else:
-                raise Problem("Der NAS-Zielname ist bereits belegt. Bitte die Schreibweise prüfen.")
+                raise Problem(tr("Der NAS-Zielname ist bereits belegt. Bitte die Schreibweise prüfen."))
         self.ctx.rename(self.url(tmp), url)
 
     def touch(self, p):
@@ -320,7 +321,7 @@ class SMB:
         try:
             while data := source.read(131072):
                 if f.write(data) != len(data):
-                    raise Problem("Das NAS hat nicht alle Daten angenommen.")
+                    raise Problem(tr("Das NAS hat nicht alle Daten angenommen."))
                 progress(data)
         finally:
             f.close()
@@ -344,7 +345,7 @@ def connect(p):
 
 def check(stop):
     if stop.is_set():
-        raise Problem("Übertragung abgebrochen.")
+        raise Problem(tr("Übertragung abgebrochen."))
 
 
 def digest_file(stream, stop):
@@ -371,7 +372,7 @@ def review(remote, upload, sources, target, stop):
     git = isinstance(remote, GitHub)
     if git:
         if upload and "Authorization" not in remote.headers:
-            raise Problem("Für GitHub-Uploads ist ein Token mit Schreibzugriff erforderlich.")
+            raise Problem(tr("Für GitHub-Uploads ist ein Token mit Schreibzugriff erforderlich."))
         remote.snapshot()
     local = Local()
     origin, dest = (local, remote) if upload else (remote, local)
@@ -392,15 +393,15 @@ def review(remote, upload, sources, target, stop):
             if ".git" in (segment.casefold() for segment in dst.split("/")):
                 return
             if not item.folder and item.size > remote.limit:
-                raise Problem("GitHub unterstützt hier Dateien bis 100 MiB.")
+                raise Problem(tr("GitHub unterstützt hier Dateien bis 100 MiB."))
         if dst in seen:
-            raise Problem("Doppelter Zielname.")
+            raise Problem(tr("Doppelter Zielname."))
         seen.add(dst)
         previous = listing(dest, folder).get(item.name)
         if git and upload and not previous and item.name in remote.cache.get(folder, {}):
-            raise Problem("Ein Link oder Submodul belegt den Zielnamen.")
+            raise Problem(tr("Ein Link oder Submodul belegt den Zielnamen."))
         if previous and previous.folder != item.folder:
-            raise Problem("Datei und Ordner haben denselben Namen.")
+            raise Problem(tr("Datei und Ordner haben denselben Namen."))
         digest = b""
         if upload and not item.folder:
             with open(src, "rb") as f:
@@ -416,20 +417,20 @@ def review(remote, upload, sources, target, stop):
     for src in sources:
         src = absolute(src)
         if upload and os.path.realpath(src) != src:
-            raise Problem("Symbolische Links sind als Quelle ausgeschlossen.")
+            raise Problem(tr("Symbolische Links sind als Quelle ausgeschlossen."))
         if upload:
             item = entry(path.basename(src), os.lstat(src))
         else:
             item = listing(origin, path.dirname(src)).get(path.basename(src))
         if not item:
-            raise Problem("Quelle nicht verfügbar.")
+            raise Problem(tr("Quelle nicht verfügbar."))
         visit(src, absolute(target), item)
     if git and upload:
         actions = [action for action in actions if not action.item.folder]
         if not actions:
-            raise Problem("GitHub kann keine leeren Ordner oder .git-Verzeichnisse übernehmen.")
+            raise Problem(tr("GitHub kann keine leeren Ordner oder .git-Verzeichnisse übernehmen."))
     if not actions:
-        raise Problem("Keine Dateien oder neuen Ordner ausgewählt.")
+        raise Problem(tr("Keine Dateien oder neuen Ordner ausgewählt."))
     return actions
 
 
@@ -445,10 +446,10 @@ def execute(remote, upload, actions, stop, update):
         src, dst, item = action.src, action.dst, action.item
         folder = path.dirname(dst)
         if not upload and (os.path.realpath(folder) != folder or os.path.islink(dst)):
-            raise Problem("Lokaler Zielordner wurde umgeleitet.")
+            raise Problem(tr("Lokaler Zielordner wurde umgeleitet."))
         old = next((e for e in dest.listing(folder) if e.name == item.name), None)
         if old != action.previous:
-            raise Problem("Ziel geändert. Bitte erneut prüfen.")
+            raise Problem(tr("Ziel geändert. Bitte erneut prüfen."))
         if item.folder:
             dest.mkdir(dst)
             continue
@@ -468,24 +469,24 @@ def execute(remote, upload, actions, stop, update):
             update(item.name, done)
             if upload:
                 if os.path.realpath(src) != src:
-                    raise Problem("Quelle geändert.")
+                    raise Problem(tr("Quelle geändert."))
                 with open(src, "rb") as stream:
                     if digest_file(stream, stop) != action.digest:
-                        raise Problem("Datei geändert. Bitte erneut bestätigen.")
+                        raise Problem(tr("Datei geändert. Bitte erneut bestätigen."))
                     created = True
                     remote.put(stream, tmp, progress)
                 if sha.digest() != action.digest:
-                    raise Problem("Datei während des Lesens geändert.")
+                    raise Problem(tr("Datei während des Lesens geändert."))
             else:
                 with open(tmp, "xb") as stream:
                     created = True
                     remote.get(src, stream, progress)
             check(stop)
             if done - start != item.size:
-                raise Problem("Unvollständige Übertragung.")
+                raise Problem(tr("Unvollständige Übertragung."))
             current = next((e for e in dest.listing(folder) if e.name == item.name), None)
             if current != old:
-                raise Problem("Ziel während der Übertragung geändert.")
+                raise Problem(tr("Ziel während der Übertragung geändert."))
             check(stop)
             if upload:
                 remote.commit(tmp, dst, bool(old))

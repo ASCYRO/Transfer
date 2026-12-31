@@ -4,8 +4,8 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>Transfer</name>
-  <summary>Transfer files and test server, NAS and cloud connections</summary>
-  <summary xml:lang="de">Dateien übertragen und Verbindungen zu Servern, NAS und Cloud testen</summary>
+  <summary>Transfer files to servers, NAS devices and cloud storage in English or German</summary>
+  <summary xml:lang="de">Dateien mit Servern, NAS und Cloud austauschen – auf Deutsch und Englisch</summary>
   <developer id="de.ascyro">
     <name>ASCYRO, Mario Gerloff</name>
   </developer>
@@ -16,13 +16,14 @@
     <p xml:lang="de">Speichere dein NAS als SMB-Verbindung mit Freigabe und Startordner. Die Zugangsdaten liegen im Schlüsselbund. Wähle das Profil, um die Freigabe direkt neben deinen lokalen Dateien zu öffnen.</p>
     <p>You can also use SFTP and explicit FTPS. Review new and replaced files before approving each upload, including transfers started from the command line.</p>
     <p xml:lang="de">Auch SFTP und explizites FTPS stehen zur Auswahl. Prüfe vor jedem Upload, welche Dateien hinzukommen oder ersetzt werden. Das gilt auch für Aufträge aus der Befehlszeile.</p>
-    <p>Press F1 to search the built-in offline guide in German. When setting up a connection, F1 opens the instructions for the selected protocol.</p>
-    <p xml:lang="de">Mit F1 öffnest du die durchsuchbare Offline-Hilfe. Beim Einrichten einer Verbindung führt sie direkt zur Anleitung für das gewählte Protokoll.</p>
+    <p>Choose the system language, German or English under Language / Sprache in the menu. Save and reopen Transfer. Press F1 for searchable offline help in your chosen language. In the connection dialog, F1 opens the guide for the selected protocol.</p>
+    <p xml:lang="de">Wähle im Menü „Sprache / Language“ zwischen der Systemsprache, Deutsch und Englisch. Öffne Transfer nach dem Speichern erneut. F1 öffnet die durchsuchbare Offline-Hilfe in der gewählten Sprache und führt im Verbindungsdialog zum passenden Protokoll.</p>
     <p>The connection test shows progress in the editor. A green message confirms read access to the starting folder. A red message explains what to check if the test fails. Transfer reads back the profile from the keyring to confirm that it was saved.</p>
     <p xml:lang="de">Der Verbindungstest zeigt den Fortschritt direkt im Dialog. Ein grüner Hinweis bestätigt den Lesezugriff auf den Startordner. Bei einem Fehler erklärt eine rote Meldung, was du prüfen kannst. Nach dem Speichern liest Transfer das Profil zur Kontrolle aus dem Schlüsselbund zurück.</p>
   </description>
   <launchable type="desktop-id">org.ascyro.Transfer.desktop</launchable>
-  <url type="homepage">https://ascyro.de/</url>
+  <url type="homepage">https://ascyro.de/transfer.html</url>
+  <url type="vcs-browser">https://github.com/ASCYRO/Transfer</url>
   <categories>
     <category>Network</category>
     <category>FileTransfer</category>
@@ -50,6 +51,12 @@
     <keyword xml:lang="de">Verbindungstest</keyword>
     <keyword xml:lang="de">Profil speichern</keyword>
     <keyword>Save profile</keyword>
+    <keyword>Deutsch</keyword>
+    <keyword>English</keyword>
+    <keyword>Englisch</keyword>
+    <keyword>German</keyword>
+    <keyword>Sprache</keyword>
+    <keyword>Language</keyword>
   </keywords>
   <screenshots>
     <screenshot type="default">
@@ -91,6 +98,21 @@
       <caption>Search the guide for NAS shares</caption>
       <caption xml:lang="de">In der Hilfe nach einer NAS-Freigabe suchen</caption>
       <image type="source">https://ascyro.de/updates/appstream/transfer-hilfe-nas.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Choose the language for Transfer and help</caption>
+      <caption xml:lang="de">Sprache für Transfer und Hilfe wählen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-language.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Read the getting started guide in English</caption>
+      <caption xml:lang="de">Erste Schritte in der englischen Hilfe</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-help-en.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Check read access in the English interface</caption>
+      <caption xml:lang="de">Lesezugriff auf Englisch prüfen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-test-en.png</image>
     </screenshot>
   </screenshots>
   <provides>

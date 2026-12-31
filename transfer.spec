@@ -1,10 +1,10 @@
 Name:           ascyro-transfer
-Version:        0.5.2
+Version:        0.6.0
 Release:        1
 Summary:        Two-pane SFTP, FTPS, SMB, GitHub and Nextcloud file transfer
 Summary(de):    Dateien zwischen Rechner, NAS, Server, GitHub und Nextcloud übertragen
 License:        MIT
-URL:            https://ascyro.de/
+URL:            https://ascyro.de/transfer.html
 BuildArch:      noarch
 Source0:        transfer-%{version}.tar.xz
 Requires:       python3 >= 3.11
@@ -23,7 +23,7 @@ Compare folders side by side, save server profiles via Secret Service and
 review transfers before uploading files over SFTP, explicit FTPS, SMB, GitHub or Nextcloud.
 The connection test displays progress, read access and errors in the editor.
 Transfer reads back saved profiles from the keyring to confirm storage.
-Includes a searchable offline guide for connections and transfers.
+The interface and searchable offline guide are available in English and German.
 
 %prep
 %setup -q -n transfer-%{version}

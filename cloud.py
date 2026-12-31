@@ -1,4 +1,5 @@
 """HTTPS-only WebDAV and Git data transports for Transfer."""
+from transfer_language import tr
 import base64
 import hashlib
 import http.client
@@ -18,22 +19,22 @@ class HTTPS:
         # No proxy from the environment, redirects or credential-bearing URLs.
         conn = http.client.HTTPSConnection(self.authority, timeout=35)
         try:
-            conn.request(method, route, data, {"User-Agent": "Transfer/0.5",
+            conn.request(method, route, data, {"User-Agent": "Transfer/0.6",
                                              **self.headers, **(headers or {})})
             response = conn.getresponse()
             status = response.status
             if not 200 <= status < 300 or (status == 207 and method != "PROPFIND"):
                 reason = {
-                    401: "Anmeldung fehlgeschlagen. Prüfe Token oder App-Passwort.",
-                    403: "Zugriff verweigert. Prüfe Berechtigungen und Anfragelimit.",
-                    404: "Nicht gefunden. Prüfe Adresse, Pfad, Branch und Zugriffsrechte.",
-                    409: "Konflikt. Prüfe den Zielordner oder den Stand des Repositorys.",
-                    412: "Das Ziel hat sich geändert. Bitte erneut prüfen.",
-                    422: "Änderung abgelehnt. Prüfe Branch, Schreibrechte und Dateinamen.",
-                    429: "Zu viele Anfragen. Bitte später erneut versuchen.",
-                    507: "Nicht genügend Speicherplatz auf dem Server.",
-                }.get(status, "Weiterleitung abgelehnt. Bitte die endgültige HTTPS-Adresse verwenden."
-                      if 300 <= status < 400 else "Anfrage fehlgeschlagen.")
+                    401: tr("Anmeldung fehlgeschlagen. Prüfe Token oder App-Passwort."),
+                    403: tr("Zugriff verweigert. Prüfe Berechtigungen und Anfragelimit."),
+                    404: tr("Nicht gefunden. Prüfe Adresse, Pfad, Branch und Zugriffsrechte."),
+                    409: tr("Konflikt. Prüfe den Zielordner oder den Stand des Repositorys."),
+                    412: tr("Das Ziel hat sich geändert. Bitte erneut prüfen."),
+                    422: tr("Änderung abgelehnt. Prüfe Branch, Schreibrechte und Dateinamen."),
+                    429: tr("Zu viele Anfragen. Bitte später erneut versuchen."),
+                    507: tr("Nicht genügend Speicherplatz auf dem Server."),
+                }.get(status, tr("Weiterleitung abgelehnt. Bitte die endgültige HTTPS-Adresse verwenden.")
+                      if 300 <= status < 400 else tr("Anfrage fehlgeschlagen."))
                 raise Problem(f"HTTP {status} · {reason}")
             if download:
                 dest, progress = download
@@ -43,7 +44,7 @@ class HTTPS:
                 return
             body = response.read(32 * 1024 * 1024 + 1)
             if len(body) > 32 * 1024 * 1024:
-                raise Problem("Die Serverantwort ist zu groß.")
+                raise Problem(tr("Die Serverantwort ist zu groß."))
             return body
         finally:
             conn.close()
@@ -62,7 +63,7 @@ class Nextcloud(HTTPS):
         url = urlsplit(address if "://" in address else "https://" + address)
         if (url.scheme != "https" or not url.hostname or url.username is not None or
                 url.query or url.fragment or "\\" in address or ":" in p["user"]):
-            raise Problem("Bitte eine HTTPS-Adresse ohne Zugangsdaten und ohne Freigabelink eingeben.")
+            raise Problem(tr("Bitte eine HTTPS-Adresse ohne Zugangsdaten und ohne Freigabelink eingeben."))
         host = url.hostname.encode("idna").decode()
         if ":" in host:
             host = "[" + host + "]"
@@ -72,7 +73,7 @@ class Nextcloud(HTTPS):
             root += "/remote.php/dav/files/" + clean(p["user"])
         elif not (root.endswith("/remote.php/webdav") or
                   re.fullmatch(r".*/remote\.php/dav/files/[^/]+", root)):
-            raise Problem("Bitte die WebDAV-Adresse des Kontos eintragen. Unterordner gehören in den Startordner.")
+            raise Problem(tr("Bitte die WebDAV-Adresse des Kontos eintragen. Unterordner gehören in den Startordner."))
         self.root = quote(root, safe="/")
         self.endpoint = "https://" + self.authority + self.root
         auth = base64.b64encode((p["user"] + ":" + p["password"]).encode()).decode()
@@ -86,13 +87,13 @@ class Nextcloud(HTTPS):
         raw = self.request("PROPFIND", route, data=DAV_QUERY,
                            headers={"Depth": "1", "Content-Type": "application/xml; charset=utf-8"})
         if b"<!" in raw or b"\0" in raw:
-            raise Problem("Unerwartetes WebDAV-Format.")
+            raise Problem(tr("Unerwartetes WebDAV-Format."))
         try:
             root = ET.fromstring(raw.decode("utf-8-sig"))
         except (UnicodeError, ET.ParseError):
-            raise Problem("Keine WebDAV-Antwort. Prüfe die Nextcloud-Adresse.") from None
+            raise Problem(tr("Keine WebDAV-Antwort. Prüfe die Nextcloud-Adresse.")) from None
         if root.tag != "{DAV:}multistatus":
-            raise Problem("Keine WebDAV-Ordnerliste erhalten.")
+            raise Problem(tr("Keine WebDAV-Ordnerliste erhalten."))
         base = unquote(route).rstrip("/")
         result = []
         found = False
@@ -100,11 +101,11 @@ class Nextcloud(HTTPS):
             href = urlsplit(row.findtext("{DAV:}href", ""))
             name = unquote(href.path, errors="strict").rstrip("/")
             if name != base and path.dirname(name) != base:
-                raise Problem("Die WebDAV-Adresse passt nicht zum angefragten Ordner.")
+                raise Problem(tr("Die WebDAV-Adresse passt nicht zum angefragten Ordner."))
             props = next((s.find("{DAV:}prop") for s in row.findall("{DAV:}propstat")
                           if " 200 " in s.findtext("{DAV:}status", "") + " "), None)
             if props is None:
-                raise Problem("Der WebDAV-Ordner konnte nicht vollständig gelesen werden.")
+                raise Problem(tr("Der WebDAV-Ordner konnte nicht vollständig gelesen werden."))
             directory = props.find("{DAV:}resourcetype/{DAV:}collection") is not None
             if name == base:
                 found = directory
@@ -115,7 +116,7 @@ class Nextcloud(HTTPS):
                                 parsedate_to_datetime(stamp).timestamp() if stamp else 0,
                                 props.findtext("{DAV:}getetag") or ""))
         if not found:
-            raise Problem("Startordner nicht gefunden. Prüfe die WebDAV-Adresse.")
+            raise Problem(tr("Startordner nicht gefunden. Prüfe die WebDAV-Adresse."))
         return result
 
     def mkdir(self, p):
@@ -123,7 +124,7 @@ class Nextcloud(HTTPS):
 
     def remove(self, p, folder):
         if folder:
-            raise Problem("Bitte lösche Ordner direkt in Nextcloud. WebDAV könnte den gesamten Inhalt löschen.")
+            raise Problem(tr("Bitte lösche Ordner direkt in Nextcloud. WebDAV könnte den gesamten Inhalt löschen."))
         self.request("DELETE", self.route(p))
 
     def touch(self, p):
@@ -158,14 +159,14 @@ class GitHub(HTTPS):
     def __init__(self, p):
         repo = p["user"].strip().removeprefix("https://github.com/").rstrip("/").removesuffix(".git")
         if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repo) or repo.split("/")[1] in (".", ".."):
-            raise Problem("Repository als Besitzer/Projekt oder als GitHub-Adresse eingeben.")
+            raise Problem(tr("Repository als Besitzer/Projekt oder als GitHub-Adresse eingeben."))
         self.repo = repo
         self.root = "/repos/" + repo
         self.branch = p.get("branch", "").strip()
         if self.branch and (any(v in self.branch for v in ("..", "//", "@{", "\\")) or
                             self.branch.startswith("/") or self.branch.endswith("/") or
                             any(v.startswith(".") for v in self.branch.split("/"))):
-            raise Problem("Ungültiger Branch-Name.")
+            raise Problem(tr("Ungültiger Branch-Name."))
         self.headers = {"Accept": "application/vnd.github+json"}
         if p["password"]:
             self.headers["Authorization"] = "Bearer " + p["password"]
@@ -198,11 +199,11 @@ class GitHub(HTTPS):
                 parent, name = path.split(folder)
                 item = self.children(parent).get(name)
                 if not item or item["type"] != "tree":
-                    raise Problem("GitHub-Ordner nicht gefunden.")
+                    raise Problem(tr("GitHub-Ordner nicht gefunden."))
                 sha = item["sha"]
             data = self.api("/git/trees/" + sha)
             if data.get("truncated"):
-                raise Problem("GitHub hat die Ordnerliste gekürzt. Übertragung abgebrochen.")
+                raise Problem(tr("GitHub hat die Ordnerliste gekürzt. Übertragung abgebrochen."))
             self.cache[folder] = {clean(v["path"]): v for v in data["tree"]}
         return self.cache[folder]
 
@@ -220,17 +221,17 @@ class GitHub(HTTPS):
 
     def upload(self, actions, stop, update):
         if self.current() != self.head:
-            raise Problem("Der Branch hat sich geändert. Bitte den Auftrag erneut prüfen.")
+            raise Problem(tr("Der Branch hat sich geändert. Bitte den Auftrag erneut prüfen."))
         changes = []
         done = 0
         for action in actions:
             check(stop)
             if os.path.realpath(action.src) != action.src:
-                raise Problem("Quelle geändert. Bitte erneut bestätigen.")
+                raise Problem(tr("Quelle geändert. Bitte erneut bestätigen."))
             with open(action.src, "rb") as stream:
                 data = stream.read(self.limit + 1)
             if len(data) != action.item.size or hashlib.sha256(data).digest() != action.digest:
-                raise Problem("Datei geändert. Bitte erneut bestätigen.")
+                raise Problem(tr("Datei geändert. Bitte erneut bestätigen."))
             check(stop)
             blob = self.api("/git/blobs", {"content": base64.b64encode(data).decode(), "encoding": "base64"})
             old = self.cache.get(path.dirname(action.dst), {}).get(action.item.name)
@@ -243,11 +244,11 @@ class GitHub(HTTPS):
         if tree == self.tree:
             return
         check(stop)
-        commit = self.api("/git/commits", {"message": "Transfer: " + str(len(changes)) + " Datei(en)",
+        commit = self.api("/git/commits", {"message": "Transfer: " + str(len(changes)) + tr(" Datei(en)"),
                                             "tree": tree, "parents": [self.head]})
         check(stop)
         if self.current() != self.head:
-            raise Problem("Der Branch hat sich geändert. Bitte den Auftrag erneut prüfen.")
+            raise Problem(tr("Der Branch hat sich geändert. Bitte den Auftrag erneut prüfen."))
         self.api("/git/refs/heads/" + quote(self.branch, safe="/"),
                  {"sha": commit["sha"], "force": False}, "PATCH")
         self.head = None

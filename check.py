@@ -1,8 +1,11 @@
 """Install-time checks. Do not query or create real keyring entries."""
 import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from transfer_language import tr
 
 if sys.version_info < (3, 11):
-    sys.exit("Transfer benötigt Python 3.11 oder neuer.")
+    sys.exit(tr("Transfer benötigt Python 3.11 oder neuer."))
 try:
     import gi
     gi.require_version("Gtk", "4.0")
@@ -10,11 +13,11 @@ try:
     from gi.repository import Gtk, Secret
     import paramiko
 except (ImportError, ValueError) as error:
-    sys.exit(f"Fehlende Laufzeitkomponente: {error}. Siehe README.md.")
+    sys.exit(tr('Fehlende Laufzeitkomponente: {error}. Siehe README.md.').format(error=error))
 if Gtk.get_minor_version() < 8:
-    sys.exit("Transfer benötigt GTK 4.8 oder neuer.")
-print(f"GTK 4.{Gtk.get_minor_version()}, libsecret und Paramiko {paramiko.__version__} verfügbar.")
+    sys.exit(tr("Transfer benötigt GTK 4.8 oder neuer."))
+print(tr('GTK 4.{minor}, libsecret und Paramiko {version} verfügbar.').format(minor=Gtk.get_minor_version(), version=paramiko.__version__))
 try:
     import smbc
 except ImportError:
-    print("NAS-Funktion nicht verfügbar. Für SMB bitte python3-smbc (PySMBC) installieren.")
+    print(tr("NAS-Funktion nicht verfügbar. Für SMB bitte python3-smbc (PySMBC) installieren."))

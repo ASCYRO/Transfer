@@ -1,4 +1,5 @@
 """Loopback-only fixtures. Run inside a disposable keyring and Xvfb."""
+from transfer_language import LANG, tr
 import os
 import socket
 import ssl
@@ -267,6 +268,9 @@ class Tests(unittest.TestCase):
                     self.assertEqual(guide.topics.get_selected_row().topic, topic)
                 for query, topic in [("NAS", "SMB"), ("fingerabdruck", "SFTP"),
                                      ("GitHub", "GitHub"), ("WebDAV", "Nextcloud"), ("Zertifikat", "FTPS"), ("befehlszeile", "cli")]:
+                    if LANG == "en":
+                        query = {"fingerabdruck": "fingerprint", "Zertifikat": "certificate",
+                                 "befehlszeile": "command line"}.get(query, query)
                     guide.search.set_text(query)
                     self.assertEqual(guide.topics.get_selected_row().topic, topic)
                 guide.search.set_text("xyz-not-found")
@@ -276,7 +280,7 @@ class Tests(unittest.TestCase):
                 key(guide, Gdk.KEY_Escape)
                 self.assertIsNone(app.win.transfer_guide)
                 app.editor(dict(protocol="SMB", share="Fotos", name="Test"))
-                editor = next(w for w in Gtk.Window.get_toplevels() if w.get_transient_for() == app.win and w.get_title() in ("Server bearbeiten", "Neue Verbindung"))
+                editor = next(w for w in Gtk.Window.get_toplevels() if w.get_transient_for() == app.win and w.get_title() in (tr("Server bearbeiten"), tr("Neue Verbindung")))
                 key(editor, Gdk.KEY_F1)
                 self.assertEqual(editor.transfer_guide.topics.get_selected_row().topic, "SMB")
                 editor.transfer_guide.close()
@@ -304,14 +308,14 @@ class Tests(unittest.TestCase):
             try:
                 if not stages:
                     app.editor(dict(protocol="GitHub", name="Test", user="thub", port=443))
-                window = next(w for w in Gtk.Window.get_toplevels() if w.get_transient_for() == app.win and w.get_title() in ("Server bearbeiten", "Neue Verbindung"))
+                window = next(w for w in Gtk.Window.get_toplevels() if w.get_transient_for() == app.win and w.get_title() in (tr("Server bearbeiten"), tr("Neue Verbindung")))
                 wrap = window.get_child()
                 status = next(w for w in wrap if w.has_css_class("test-status"))
                 repo = next(row.get_last_child() for row in wrap if isinstance(row, Gtk.Box)
                             and isinstance(row.get_first_child(), Gtk.Label)
                             and row.get_first_child().get_text() == "Repository")
                 test = next(w for w in wrap.get_last_child() if isinstance(w, Gtk.Button)
-                            and w.get_label() == "Verbindung testen")
+                            and w.get_label() == tr("Verbindung testen"))
                 if not stages:
                     test.emit("clicked")
                     self.assertTrue(status.get_visible() and status.has_css_class("failed"))
@@ -382,7 +386,7 @@ class Tests(unittest.TestCase):
                 return True
             if app.current():
                 self.addCleanup(b.forget, app.current())
-                if b.load(app.current())["user"] == "https://github.com/demo/Transfer" and "gespeichert" in app.status.get_text():
+                if b.load(app.current())["user"] == "https://github.com/demo/Transfer" and tr("Verbindung gespeichert · ") in app.status.get_text():
                     stages.append("verified")
             app.quit()
             return False
@@ -407,7 +411,7 @@ class Tests(unittest.TestCase):
                 return True
             if not passed:
                 app.editor(self.p)
-                dialog = next(w for w in Gtk.Window.get_toplevels() if w.get_transient_for() == app.win and w.get_title() in ("Server bearbeiten", "Neue Verbindung"))
+                dialog = next(w for w in Gtk.Window.get_toplevels() if w.get_transient_for() == app.win and w.get_title() in (tr("Server bearbeiten"), tr("Neue Verbindung")))
                 dialog.get_child().get_last_child().get_last_child().emit("clicked")
                 passed.append("saved")
                 return True
@@ -442,7 +446,7 @@ class Tests(unittest.TestCase):
             seen = []
             def click():
                 for w in app.get_windows() + list(Gtk.Window.get_toplevels()):
-                    if w.get_title() == "Upload bestätigen":
+                    if w.get_title() == tr("Upload bestätigen"):
                         seen.append(not (self.remote / "hello").exists())
                         btn = w.get_child().get_last_child().get_last_child()
                         (btn if approve else btn.get_prev_sibling()).emit("clicked")
@@ -455,6 +459,48 @@ class Tests(unittest.TestCase):
             self.assertEqual(seen, [True])
             self.assertEqual(app.result, 0 if approve else 2)
             self.assertEqual((self.remote / "hello").exists(), approve)
+
+
+class LanguageTests(unittest.TestCase):
+    def test_language_selection(self):
+        import transfer_language as lang
+        self.assertEqual(lang.language("system", {"LANG": "de_DE.UTF-8"}), "de")
+        self.assertEqual(lang.language("system", {"LANGUAGE": "en_GB:de", "LANG": "de_DE.UTF-8"}), "en")
+        self.assertEqual(lang.language("de", {"LANG": "en_US"}), "de")
+        self.assertEqual(lang.language("system", {"LANG": "fr_FR"}), "en")
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(os.environ, XDG_CONFIG_HOME=tmp):
+            self.assertEqual(lang.preference(), "system")
+            for code in ("en", "de", "system"):
+                lang.save_language(code)
+                self.assertEqual(lang.preference(), code)
+            lang.preference_path().write_text("invalid")
+            self.assertEqual(lang.preference(), "system")
+
+    def test_language_dialog(self):
+        from main import Transfer, Gtk, GLib
+        import transfer_language as lang
+        app = Transfer(None)
+        results = []
+        def check_dialog():
+            if app.busy:
+                return True
+            try:
+                window = app.choose_language()
+                content = window.get_child()
+                selector = content.get_first_child().get_first_child()
+                selector.set_selected(2)
+                content.get_last_child().get_last_child().emit("clicked")
+                results.append(lang.preference())
+                window = app.choose_language()
+                results.append(window.get_child().get_first_child().get_first_child().get_selected())
+                window.destroy()
+            finally:
+                app.quit()
+            return False
+        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(os.environ, XDG_CONFIG_HOME=tmp), unittest.mock.patch.object(b, "profiles", return_value={}):
+            GLib.timeout_add(100, check_dialog)
+            app.run([])
+        self.assertEqual(results, ["en", 2])
 
 
 if __name__ == "__main__":

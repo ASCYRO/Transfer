@@ -1,4 +1,5 @@
 """Offline Transfer guide. Examples are independent of stored server profiles."""
+from transfer_language import LANG, tr
 from pathlib import Path
 import unicodedata
 
@@ -11,6 +12,7 @@ TOPICS = {
         ("Zugang prüfen", "Klicke auf „Verbindung testen“. Über den Schaltflächen siehst du den Fortschritt und danach das Ergebnis. Grün bestätigt den Lesezugriff, Rot erklärt den Fehler. Der Test endet mit „Getrennt“. Klicke nach erfolgreichem Test auf „Speichern“ und dann auf „Verbinden“."),
         ("Dateien übertragen", "Wähle das Profil und klicke auf „Verbinden“. Links siehst du deinen Rechner, rechts den Server. Öffne zuerst den Zielordner und wähle dann auf der anderen Seite die Dateien aus."),
         ("Richtung wählen", "Mit → lädst du hoch, mit ← lädst du herunter. Prüfe vor dem Bestätigen den Zielpfad und alle Einträge mit „Ersetzen“."),
+        ("Sprache ändern", "Öffne im Menü „Sprache / Language“. Wähle System, Deutsch oder English und speichere die Auswahl. Öffne Transfer erneut, um die Sprache für das Programm und die Hilfe zu übernehmen."),
     ]),
     "GitHub": ("GitHub", "folder-remote", [
         ("Repository auswählen", "Wähle „＋ Verbindung“ und „GitHub“. Trage Besitzer/Projekt oder die GitHub-Adresse ein. Zum Ausprobieren kannst du octocat/Hello-World ohne Token lesen. Ein neues Repository braucht zuerst einen Commit, etwa mit einer README."),
@@ -74,6 +76,10 @@ TOPICS = {
 }
 
 
+if LANG == "en":
+    from help_en import TOPICS
+
+
 def normalize(text):
     return "".join(c for c in unicodedata.normalize("NFKD", text.casefold())
                    if not unicodedata.combining(c))
@@ -95,7 +101,7 @@ def bind_help(parent, callback):
 
 class Guide(Gtk.Window):
     def __init__(self, parent):
-        super().__init__(title="Transfer – Hilfe", transient_for=parent,
+        super().__init__(title=tr("Transfer – Hilfe"), transient_for=parent,
                          modal=parent.get_modal(), destroy_with_parent=True,
                          default_width=875, default_height=625)
         self.add_css_class("transfer")
@@ -103,7 +109,7 @@ class Guide(Gtk.Window):
         logo = Gtk.Image.new_from_file(str(Path(__file__).with_name("org.ascyro.Transfer.svg")))
         logo.set_pixel_size(36)
         bar.pack_start(logo)
-        bar.pack_start(Gtk.Label(label="Transfer · Hilfe", css_classes=["heading"]))
+        bar.pack_start(Gtk.Label(label=tr("Transfer · Hilfe"), css_classes=["heading"]))
         bar.set_title_widget(Gtk.Box())
         self.set_titlebar(bar)
         outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -112,8 +118,8 @@ class Guide(Gtk.Window):
         outer.append(body)
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, width_request=220)
         body.append(side)
-        self.search = Gtk.SearchEntry(placeholder_text="Hilfe durchsuchen")
-        self.search.set_tooltip_text("Hilfe durchsuchen (Strg+F)")
+        self.search = Gtk.SearchEntry(placeholder_text=tr("Hilfe durchsuchen"))
+        self.search.set_tooltip_text(tr("Hilfe durchsuchen (Strg+F)"))
         side.append(self.search)
         nav = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         side.append(nav)
@@ -177,15 +183,15 @@ class Guide(Gtk.Window):
         if row:
             title, _, sections = TOPICS[row.topic]
         else:
-            title = "Kein Treffer"
-            sections = [("Andere Suchbegriffe ausprobieren", "Suche zum Beispiel nach „NAS“, „Port“ oder „Passwort“. Mit Esc löschst du den Suchtext.")]
+            title = tr("Kein Treffer")
+            sections = [(tr("Andere Suchbegriffe ausprobieren"), tr("Suche zum Beispiel nach „NAS“, „Port“ oder „Passwort“. Mit Esc löschst du den Suchtext."))]
         article.append(Gtk.Label(label=title, xalign=0, css_classes=["brand"]))
         for heading, text in sections:
             article.append(Gtk.Label(label=heading, xalign=0, wrap=True, margin_top=8,
                                      css_classes=["guide-heading"]))
             body = Gtk.Label(label=text, xalign=0, wrap=True, selectable=True,
                              wrap_mode=Pango.WrapMode.WORD_CHAR)
-            if heading.startswith("Beispiel"):
+            if heading.startswith(tr("Beispiel")):
                 body.add_css_class("guide-code")
             article.append(body)
         self.page.set_child(article)

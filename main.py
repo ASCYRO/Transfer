@@ -11,18 +11,23 @@ import threading
 import time
 import uuid
 
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import transfer_language as i18n
+from transfer_language import tr
+if __name__ == "__main__":
+    os.environ["LANGUAGE"] = i18n.LANG
+
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
 import backend as b
 import help_view
 
 APP = "org.ascyro.Transfer"
-VERSION = "0.5.2"
+VERSION = "0.6.0"
 logging.getLogger("paramiko").disabled = True
 logging.getLogger("paramiko.transport").setLevel(logging.CRITICAL)
 
@@ -68,18 +73,18 @@ def message(exc):
     if isinstance(exc, b.Problem):
         return str(exc)
     if isinstance(exc, ssl.SSLError):
-        return "TLS-Verbindung oder Zertifikatsprüfung fehlgeschlagen."
+        return tr("TLS-Verbindung oder Zertifikatsprüfung fehlgeschlagen.")
     if isinstance(exc, b.paramiko.AuthenticationException):
-        return "Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen."
+        return tr("Anmeldung fehlgeschlagen. Bitte Zugangsdaten prüfen.")
     if isinstance(exc, GLib.Error):
-        return "Schlüsselbund nicht verfügbar. Bitte entsperren."
+        return tr("Schlüsselbund nicht verfügbar. Bitte entsperren.")
     if isinstance(exc, b.ftplib.error_perm):
-        return "FTPS-Anfrage abgelehnt. Anmeldung, Rechte und MLSD-Unterstützung prüfen."
+        return tr("FTPS-Anfrage abgelehnt. Anmeldung, Rechte und MLSD-Unterstützung prüfen.")
     if isinstance(exc, FileExistsError):
-        return "Name bereits vorhanden."
+        return tr("Name bereits vorhanden.")
     if isinstance(exc, PermissionError):
-        return "Zugriff verweigert."
-    return "Vorgang fehlgeschlagen. Verbindung, Pfad und Berechtigungen prüfen."
+        return tr("Zugriff verweigert.")
+    return tr("Vorgang fehlgeschlagen. Verbindung, Pfad und Berechtigungen prüfen.")
 
 
 def columns(name, length, date, heading=False):
@@ -103,19 +108,19 @@ class Pane(Gtk.Box):
         self.cwd = str(Path.home()) if local else "/"
         bar = box()
         bar.append(Gtk.Image.new_from_icon_name("computer-symbolic" if local else "network-server-symbolic"))
-        bar.append(label("Dieser Rechner" if local else "Server", "heading", True))
-        bar.append(button("", self.refresh, icon="view-refresh", tip="Aktualisieren"))
-        bar.append(button("", lambda: self.change("Ordner erstellen"), icon="folder-new", tip="Neuer Ordner"))
+        bar.append(label(tr("Dieser Rechner") if local else "Server", "heading", True))
+        bar.append(button("", self.refresh, icon="view-refresh", tip=tr("Aktualisieren")))
+        bar.append(button("", lambda: self.change(tr("Ordner erstellen")), icon="folder-new", tip=tr("Neuer Ordner")))
         self.append(bar)
         nav = box(False, 4)
         nav.add_css_class("crumb")
-        nav.append(button("", lambda: self.go(path.dirname(self.cwd)), "flat", "go-up", "Eine Ebene höher"))
+        nav.append(button("", lambda: self.go(path.dirname(self.cwd)), "flat", "go-up", tr("Eine Ebene höher")))
         self.location = button("/", self.choose, "flat")
         self.location.set_hexpand(True)
         self.location.set_child(label("/", "", True))
         nav.append(self.location)
         self.append(nav)
-        self.append(columns(label("Name  ⌃", "", True), "Größe", "Geändert", True))
+        self.append(columns(label("Name  ⌃", "", True), tr("Größe"), tr("Geändert"), True))
         self.rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.MULTIPLE)
         self.rows.connect("row-activated", self.activate)
         self.rows.set_activate_on_single_click(False)
@@ -148,7 +153,7 @@ class Pane(Gtk.Box):
 
     def reset(self):
         self.clear_rows()
-        self.rows.set_placeholder(label("Keine Verbindung", "muted"))
+        self.rows.set_placeholder(label(tr("Keine Verbindung"), "muted"))
         self.set_sensitive(False)
         self.cwd = "/"
         self.location.get_child().set_text("/")
@@ -176,7 +181,7 @@ class Pane(Gtk.Box):
 
     def context(self, gesture, n, x, y):
         if not self.local and self.app.profile and self.app.profile["protocol"] == "GitHub":
-            self.app.info("Auf GitHub kannst du Dateien hoch- und herunterladen. Weitere Aktionen findest du auf github.com.")
+            self.app.info(tr("Auf GitHub kannst du Dateien hoch- und herunterladen. Weitere Aktionen findest du auf github.com."))
             return
         row = self.rows.get_row_at_y(int(y))
         if row and not row.is_selected():
@@ -188,9 +193,9 @@ class Pane(Gtk.Box):
         rect.x, rect.y = int(x), int(y)
         menu.set_pointing_to(rect)
         actions = box(True, 2)
-        names = ["Datei erstellen", "Ordner erstellen"]
+        names = [tr("Datei erstellen"), tr("Ordner erstellen")]
         if row:
-            names += ["Umbenennen", "Löschen"]
+            names += [tr("Umbenennen"), tr("Löschen")]
         for name in names:
             def clicked(action=name):
                 menu.popdown()
@@ -204,8 +209,8 @@ class Pane(Gtk.Box):
         side = b.Local() if self.local else self.app.remote
         old = row.item.name if row else ""
         folder = self.cwd
-        field = Gtk.Entry(text=old if action == "Umbenennen" else "", placeholder_text="Name")
-        deleting = action == "Löschen"
+        field = Gtk.Entry(text=old if action == tr("Umbenennen") else "", placeholder_text="Name")
+        deleting = action == tr("Löschen")
         def apply():
             def work():
                 if deleting:
@@ -215,21 +220,21 @@ class Pane(Gtk.Box):
                 dst = path.join(folder, name)
                 if any(i.name == name for i in side.listing(folder)):
                     raise FileExistsError()
-                if action == "Umbenennen":
+                if action == tr("Umbenennen"):
                     side.rename(path.join(folder, old), dst)
-                elif action == "Ordner erstellen":
+                elif action == tr("Ordner erstellen"):
                     side.mkdir(dst)
                 else:
                     side.touch(dst)
             new = field.get_text()
             self.app.run_job(work, lambda _: self.refresh())
-        content = Gtk.Label(label=f"„{old}“ endgültig löschen?\nNur leere Ordner können entfernt werden.",
+        content = Gtk.Label(label=tr('„{old}“ endgültig löschen?\nNur leere Ordner können entfernt werden.').format(old=old),
                             wrap=True) if deleting else field
         self.app.dialog(action, content, action, apply)
 
     def choose(self):
         entry = Gtk.Entry(text=self.cwd)
-        self.app.dialog("Ordner öffnen", entry, "Öffnen", lambda: self.go(entry.get_text()))
+        self.app.dialog(tr("Ordner öffnen"), entry, tr("Öffnen"), lambda: self.go(entry.get_text()))
 
     def refresh(self):
         self.go(self.cwd)
@@ -257,7 +262,7 @@ class Pane(Gtk.Box):
         self.location.get_child().set_text(display.replace("/", "   ›   ") if folder != "/" else "/")
         self.location.set_tooltip_text(folder)
         self.clear_rows()
-        self.rows.set_placeholder(label("Leerer Ordner", "muted"))
+        self.rows.set_placeholder(label(tr("Leerer Ordner"), "muted"))
         for item in sorted(items, key=lambda e: (not e.folder, e.name.casefold())):
             row = Gtk.ListBoxRow()
             row.item = item
@@ -274,7 +279,7 @@ class Pane(Gtk.Box):
             image.set_pixel_size(22)
             name.append(image)
             name.append(label(item.name, "", True))
-            date = datetime.datetime.fromtimestamp(item.modified).strftime("%d.%m.%Y, %H:%M") if item.modified else "–"
+            date = datetime.datetime.fromtimestamp(item.modified).strftime(tr("%d.%m.%Y, %H:%M")) if item.modified else "–"
             row.set_child(columns(name, "–" if item.folder else size(item.size), date))
             row.set_tooltip_text(item.name)
             self.rows.append(row)
@@ -327,15 +332,16 @@ class Transfer(Gtk.Application):
         menu = Gtk.MenuButton(icon_name="open-menu-symbolic")
         pop = Gtk.Popover()
         options = box(True)
-        for text, fn in [("Server bearbeiten", self.edit), ("Server entfernen", self.delete),
-                         ("Hilfe (F1)", lambda: help_view.show(self.win)),
-                         ("Über Transfer", self.about)]:
+        for text, fn in [(tr("Server bearbeiten"), self.edit), (tr("Server entfernen"), self.delete),
+                         (tr("Sprache / Language"), self.choose_language),
+                         (tr("Hilfe (F1)"), lambda: help_view.show(self.win)),
+                         (tr("Über Transfer"), self.about)]:
             options.append(button(text, lambda f=fn: (pop.popdown(), f()), "flat"))
         pop.set_child(options)
         menu.set_popover(pop)
         header.pack_end(menu)
         help_view.bind_help(self.win, lambda: help_view.show(self.win))
-        header.pack_end(button("", lambda: help_view.show(self.win), "flat", "help-browser", "Hilfe (F1)"))
+        header.pack_end(button("", lambda: help_view.show(self.win), "flat", "help-browser", tr("Hilfe (F1)")))
         self.menu = menu
         self.win.set_titlebar(header)
         outer = box(True, 0)
@@ -349,16 +355,16 @@ class Transfer(Gtk.Application):
         bar.append(self.selector)
         self.dot = label("●")
         bar.append(self.dot)
-        self.state = label("Getrennt")
+        self.state = label(tr("Getrennt"))
         bar.append(self.state)
         self.lock = Gtk.Image.new_from_icon_name("changes-prevent-symbolic")
         self.lock.set_visible(False)
         bar.append(self.lock)
         self.protocol = label("", "", True)
         bar.append(self.protocol)
-        self.link = button("Verbinden", self.toggle)
+        self.link = button(tr("Verbinden"), self.toggle)
         bar.append(self.link)
-        bar.append(button("＋ Verbindung", lambda: self.editor({}), "primary"))
+        bar.append(button(tr("＋ Verbindung"), lambda: self.editor({}), "primary"))
         self.body.append(bar)
         middle = box(False, 12)
         self.left, self.right = Pane(self, True), Pane(self, False)
@@ -368,8 +374,8 @@ class Transfer(Gtk.Application):
         middle.append(self.left)
         self.arrows = box(True, 11)
         self.arrows.set_valign(Gtk.Align.CENTER)
-        self.arrows.append(button("→", lambda: self.send(True), "primary arrow", tip="Hochladen"))
-        self.arrows.append(button("←", lambda: self.send(False), "arrow", tip="Herunterladen"))
+        self.arrows.append(button("→", lambda: self.send(True), "primary arrow", tip=tr("Hochladen")))
+        self.arrows.append(button("←", lambda: self.send(False), "arrow", tip=tr("Herunterladen")))
         self.arrows.set_sensitive(False)
         middle.append(self.arrows)
         middle.append(self.right)
@@ -381,26 +387,26 @@ class Transfer(Gtk.Application):
         outer.append(panel)
         title = box()
         title.append(Gtk.Image.new_from_icon_name("document-send-symbolic"))
-        title.append(label("Übertragungen", "heading", True))
-        self.retry = button("Erneut versuchen", self.repeat)
+        title.append(label(tr("Übertragungen"), "heading", True))
+        self.retry = button(tr("Erneut versuchen"), self.repeat)
         self.retry.set_visible(False)
         title.append(self.retry)
-        self.expand = button("", self.fold, "flat", "pan-down", "Warteschlange")
+        self.expand = button("", self.fold, "flat", "pan-down", tr("Warteschlange"))
         title.append(self.expand)
         panel.append(title)
         line = box(False, 16)
-        self.status = label("Bereit", "", True)
+        self.status = label(tr("Bereit"), "", True)
         self.status.set_max_width_chars(55)
         self.progress = Gtk.ProgressBar(hexpand=True, valign=Gtk.Align.CENTER)
         self.speed = label("")
-        self.cancel = button("×", self.abort, "flat", tip="Abbrechen")
+        self.cancel = button("×", self.abort, "flat", tip=tr("Abbrechen"))
         self.cancel.set_sensitive(False)
         for w in [self.status, self.progress, self.speed, self.cancel]:
             line.append(w)
         panel.append(line)
         self.queue = Gtk.ScrolledWindow(min_content_height=92)
         self.queue.set_visible(False)
-        self.details = label("Keine ausstehenden Dateien")
+        self.details = label(tr("Keine ausstehenden Dateien"))
         self.queue.set_child(self.details)
         panel.append(self.queue)
         foot = Gtk.Box(height_request=66)
@@ -416,6 +422,24 @@ class Transfer(Gtk.Application):
     def fold(self):
         self.queue.set_visible(not self.queue.get_visible())
         self.expand.set_icon_name("pan-up-symbolic" if self.queue.get_visible() else "pan-down-symbolic")
+
+    def choose_language(self):
+        content = box(True, 12)
+        choices = Gtk.DropDown.new_from_strings(["System", "Deutsch", "English"])
+        choices.set_selected(i18n.LANGUAGES.index(i18n.preference()))
+        content.append(choices)
+        content.append(Gtk.Label(label=tr("Die Auswahl gilt ab dem nächsten Start für Transfer und die Hilfe."),
+                                 xalign=0, wrap=True, max_width_chars=48))
+
+        def save():
+            try:
+                i18n.save_language(i18n.LANGUAGES[choices.get_selected()])
+            except OSError:
+                self.info(tr("Sprache konnte nicht gespeichert werden."))
+            else:
+                self.info(tr("Sprache gespeichert. Bitte Transfer neu öffnen."))
+
+        return self.dialog(tr("Sprache / Language"), content, tr("Speichern"), save)
 
     def about(self):
         Gtk.AboutDialog(transient_for=self.win, modal=True, program_name="Transfer",
@@ -437,7 +461,7 @@ class Transfer(Gtk.Application):
             if fn:
                 fn()
             return True
-        actions.append(button("Abbrechen", lambda: end(decline)))
+        actions.append(button(tr("Abbrechen"), lambda: end(decline)))
         actions.append(button(ok, lambda: end(accept), "primary"))
         wrap.append(actions)
         window.connect("close-request", lambda _: end(decline))
@@ -484,7 +508,7 @@ class Transfer(Gtk.Application):
 
     def abort(self):
         self.stop.set()
-        self.info("Abbruch angefordert …")
+        self.info(tr("Abbruch angefordert …"))
 
     def closing(self, *_):
         if self.busy:
@@ -506,13 +530,13 @@ class Transfer(Gtk.Application):
         def ready(data):
             self.names = data
             names = sorted(data)
-            self.selector.set_model(Gtk.StringList.new(names or ["Server auswählen"]))
+            self.selector.set_model(Gtk.StringList.new(names or [tr("Server auswählen")]))
             if chosen in names:
                 self.selector.set_selected(names.index(chosen))
             self.link.set_sensitive(bool(names))
             if self.args:
                 if self.args.profile not in names:
-                    self.failed(b.Problem("Profil nicht gefunden."))
+                    self.failed(b.Problem(tr("Profil nicht gefunden.")))
                     return
                 self.selector.set_selected(names.index(self.args.profile))
                 self.toggle()
@@ -525,20 +549,20 @@ class Transfer(Gtk.Application):
 
     def edit(self):
         if self.remote:
-            self.info("Bitte zuerst die Verbindung trennen.")
+            self.info(tr("Bitte zuerst die Verbindung trennen."))
         elif uid := self.current():
             self.run_job(lambda: b.load(uid), self.editor)
 
     def delete(self):
         if self.remote:
-            self.info("Bitte zuerst die Verbindung trennen.")
+            self.info(tr("Bitte zuerst die Verbindung trennen."))
         elif uid := self.current():
             name = self.selector.get_selected_item().get_string()
-            self.dialog("Server entfernen", label(f"„{name}“ aus dem Schlüsselbund entfernen?"),
-                        "Entfernen", lambda: self.run_job(lambda: b.forget(uid), lambda _: self.reload()))
+            self.dialog(tr("Server entfernen"), label(tr('„{name}“ aus dem Schlüsselbund entfernen?').format(name=name)),
+                        tr("Entfernen"), lambda: self.run_job(lambda: b.forget(uid), lambda _: self.reload()))
 
     def editor(self, original):
-        window = Gtk.Window(title="Server bearbeiten" if original.get("id") else "Neue Verbindung",
+        window = Gtk.Window(title=tr("Server bearbeiten") if original.get("id") else tr("Neue Verbindung"),
                             transient_for=self.win, modal=True, destroy_with_parent=True,
                             default_width=510)
         window.add_css_class("transfer")
@@ -549,11 +573,11 @@ class Transfer(Gtk.Application):
         protocols = ("SFTP", "FTPS", "SMB", "GitHub", "Nextcloud")
         rows = {}
         titles = {}
-        for key, title, default in [("name", "Verbindungsname", ""), ("protocol", "Protokoll", "SFTP"),
-                                    ("host", "Serveradresse", ""), ("port", "Port", "22"),
-                                    ("share", "Freigabe", ""), ("branch", "Branch", ""),
-                                    ("user", "Benutzername", ""), ("password", "Passwort", ""),
-                                    ("local", "Lokaler Ordner", str(Path.home())), ("folder", "Serverordner", "/")]:
+        for key, title, default in [("name", tr("Verbindungsname"), ""), ("protocol", tr("Protokoll"), "SFTP"),
+                                    ("host", tr("Serveradresse"), ""), ("port", "Port", "22"),
+                                    ("share", tr("Freigabe"), ""), ("branch", "Branch", ""),
+                                    ("user", tr("Benutzername"), ""), ("password", tr("Passwort"), ""),
+                                    ("local", tr("Lokaler Ordner"), str(Path.home())), ("folder", tr("Serverordner"), "/")]:
             row = box()
             rows[key] = row
             caption = titles[key] = label(title)
@@ -570,7 +594,7 @@ class Transfer(Gtk.Application):
             row.append(field)
             wrap.append(row)
         note = Gtk.Label(wrap=True, xalign=0, max_width_chars=54)
-        fields["share"].set_placeholder_text("z. B. Fotos")
+        fields["share"].set_placeholder_text(tr("z. B. Fotos"))
         def select_protocol(widget=None, *_):
             protocol = protocols[fields["protocol"].get_selected()]
             nas, git, dav = protocol == "SMB", protocol == "GitHub", protocol == "Nextcloud"
@@ -583,19 +607,19 @@ class Transfer(Gtk.Application):
             rows["branch"].set_visible(git)
             rows["port"].set_visible(not (git or dav))
             rows["host"].set_visible(not git)
-            titles["host"].set_text("NAS-Adresse" if nas else "Cloud-Adresse" if dav else "Serveradresse")
-            titles["folder"].set_text("Startordner" if nas or git or dav else "Serverordner")
-            titles["user"].set_text("Repository" if git else "Benutzername")
-            titles["password"].set_text("GitHub-Token" if git else "App-Passwort" if dav else "Passwort")
-            fields["branch"].set_placeholder_text("Leer für Standardbranch")
-            fields["host"].set_placeholder_text("z. B. nas.local" if nas else
-                                               "https://cloud.example.org" if dav else "z. B. server.example.org")
-            fields["user"].set_placeholder_text("Name oder DOMÄNE\\Name" if nas else "Besitzer/Projekt" if git else "")
+            titles["host"].set_text(tr("NAS-Adresse") if nas else tr("Cloud-Adresse") if dav else tr("Serveradresse"))
+            titles["folder"].set_text(tr("Startordner") if nas or git or dav else tr("Serverordner"))
+            titles["user"].set_text("Repository" if git else tr("Benutzername"))
+            titles["password"].set_text(tr("GitHub-Token") if git else tr("App-Passwort") if dav else tr("Passwort"))
+            fields["branch"].set_placeholder_text(tr("Leer für Standardbranch"))
+            fields["host"].set_placeholder_text(tr("z. B. nas.local") if nas else
+                                               "https://cloud.example.org" if dav else tr("z. B. server.example.org"))
+            fields["user"].set_placeholder_text(tr("Name oder DOMÄNE\\Name") if nas else tr("Besitzer/Projekt") if git else "")
             note.set_text({
-                "SMB": "„/“ öffnet die Freigabe. SMB nur im vertrauenswürdigen Netz oder über VPN verwenden.",
-                "GitHub": "GitHub.com · Für öffentliche Projekte ist Lesen ohne Token möglich. Ein bestätigter Upload erzeugt einen Commit.",
-                "Nextcloud": "HTTPS-Adresse der Nextcloud oder WebDAV-Adresse aus den Dateieinstellungen eintragen. Verwende ein App-Passwort.",
-            }.get(protocol, "Zugangsdaten werden im Schlüsselbund der Sitzung gespeichert."))
+                "SMB": tr("„/“ öffnet die Freigabe. SMB nur im vertrauenswürdigen Netz oder über VPN verwenden."),
+                "GitHub": tr("GitHub.com · Für öffentliche Projekte ist Lesen ohne Token möglich. Ein bestätigter Upload erzeugt einen Commit."),
+                "Nextcloud": tr("HTTPS-Adresse der Nextcloud oder WebDAV-Adresse aus den Dateieinstellungen eintragen. Verwende ein App-Passwort."),
+            }.get(protocol, tr("Zugangsdaten werden im Schlüsselbund der Sitzung gespeichert.")))
         fields["protocol"].connect("notify::selected", select_protocol)
         select_protocol()
         status = box(False, 10)
@@ -640,10 +664,10 @@ class Transfer(Gtk.Application):
         def submit(test):
             def error(exc):
                 wrap.set_sensitive(True)
-                feedback("failed", "Verbindungstest fehlgeschlagen" if test else "Speichern fehlgeschlagen",
+                feedback("failed", tr("Verbindungstest fehlgeschlagen") if test else tr("Speichern fehlgeschlagen"),
                          message(exc))
             if self.busy:
-                error(b.Problem("Eine andere Aktion läuft noch. Bitte gleich erneut versuchen."))
+                error(b.Problem(tr("Eine andere Aktion läuft noch. Bitte gleich erneut versuchen.")))
                 return
             p = {k: w.get_text() for k, w in fields.items() if k != "protocol"}
             p["protocol"] = protocols[fields["protocol"].get_selected()]
@@ -672,58 +696,58 @@ class Transfer(Gtk.Application):
                     continue
                 title = titles[key].get_text()
                 if not value and key not in optional:
-                    return invalid(key, f"Bitte das Feld „{title}“ ausfüllen.")
+                    return invalid(key, tr('Bitte das Feld „{title}“ ausfüllen.').format(title=title))
                 if any(ord(c) < 32 for c in value):
-                    return invalid(key, f"Bitte Zeilenumbrüche und Steuerzeichen aus „{title}“ entfernen.")
+                    return invalid(key, tr('Bitte Zeilenumbrüche und Steuerzeichen aus „{title}“ entfernen.').format(title=title))
             if "/" in p["host"] and p["protocol"] != "Nextcloud":
-                return invalid("host", "Bitte nur den Hostnamen oder die IP-Adresse eingeben.")
+                return invalid("host", tr("Bitte nur den Hostnamen oder die IP-Adresse eingeben."))
             try:
                 p["port"] = int(p["port"])
                 if not 1 <= p["port"] <= 65535:
                     raise ValueError()
             except ValueError:
-                return invalid("port", "Der Port muss zwischen 1 und 65535 liegen.")
+                return invalid("port", tr("Der Port muss zwischen 1 und 65535 liegen."))
             for key in ("local", "folder"):
                 try:
                     p[key] = b.absolute(p[key])
                 except b.Problem as exc:
                     return invalid(key, f"{titles[key].get_text()} – {exc}")
             if not path.isdir(p["local"]):
-                return invalid("local", "Der lokale Ordner ist nicht verfügbar. Bitte den Pfad prüfen.")
+                return invalid("local", tr("Der lokale Ordner ist nicht verfügbar. Bitte den Pfad prüfen."))
             if git or p["protocol"] == "Nextcloud":
                 try:
                     b.connect(p).close()  # Validate locally. Network access only on Test or Connect.
                 except (ValueError, b.Problem) as exc:
                     if git:
                         key = "branch" if "Branch" in str(exc) else "user"
-                        return invalid(key, "Bitte den Branch prüfen." if key == "branch" else
-                                       "Kopiere die Adresse der Projektseite in „Repository“, z. B. https://github.com/name/Transfer.")
-                    return invalid("host", str(exc) if isinstance(exc, b.Problem) else "Bitte die HTTPS-Adresse prüfen.")
+                        return invalid(key, tr("Bitte den Branch prüfen.") if key == "branch" else
+                                       tr("Kopiere die Adresse der Projektseite in „Repository“, z. B. https://github.com/name/Transfer."))
+                    return invalid("host", str(exc) if isinstance(exc, b.Problem) else tr("Bitte die HTTPS-Adresse prüfen."))
             if p["protocol"] == "SMB":
                 try:
                     b.smb_root(p["host"], p["share"])
                     if any(c in p["folder"] for c in ("\\", ":")):
-                        raise b.Problem("Bitte den Startordner mit Schrägstrichen eingeben, z. B. /Bilder.")
+                        raise b.Problem(tr("Bitte den Startordner mit Schrägstrichen eingeben, z. B. /Bilder."))
                 except b.Problem as exc:
                     error(exc)
                     return
             if p["protocol"] == "SFTP" and all(p[k] == draft.get(k) for k in ("host", "port", "protocol")):
                 p["key"] = draft.get("key")
             if test:
-                feedback("pending", "Verbindung wird getestet …", "Transfer prüft den Lesezugriff auf den Startordner.")
+                feedback("pending", tr("Verbindung wird getestet …"), tr("Transfer prüft den Lesezugriff auf den Startordner."))
             else:
-                feedback("pending", "Verbindung wird gespeichert …", "Transfer prüft den Eintrag im Schlüsselbund.")
+                feedback("pending", tr("Verbindung wird gespeichert …"), tr("Transfer prüft den Eintrag im Schlüsselbund."))
             wrap.set_sensitive(False)
             def done(_):
                 if test:
-                    result = ("Öffentlich lesbar. Ohne Token ist kein Upload möglich."
+                    result = (tr("Öffentlich lesbar. Ohne Token ist kein Upload möglich.")
                               if git and not p["password"] else
-                              "Startordner lesbar. Jetzt speichern und anschließend „Verbinden“ wählen.")
-                    feedback("passed", "Verbindung erfolgreich", result)
+                              tr("Startordner lesbar. Jetzt speichern und anschließend „Verbinden“ wählen."))
+                    feedback("passed", tr("Verbindung erfolgreich"), result)
                     wrap.set_sensitive(True)
                 else:
                     window.destroy()
-                    self.info("Verbindung gespeichert · " + p["name"])
+                    self.info(tr("Verbindung gespeichert · ") + p["name"])
                     self.reload(p["name"])
             if test:
                 def tested(data):
@@ -736,16 +760,16 @@ class Transfer(Gtk.Application):
                 def save_checked():
                     b.save(p)
                     if b.load(p["id"]) != p:
-                        raise b.Problem("Das Profil konnte im Schlüsselbund nicht bestätigt werden. Bitte erneut versuchen.")
+                        raise b.Problem(tr("Das Profil konnte im Schlüsselbund nicht bestätigt werden. Bitte erneut versuchen."))
                 self.run_job(save_checked, done, error)
         def guide():
             help_view.show(window, protocols[fields["protocol"].get_selected()])
         help_view.bind_help(window, guide)
-        actions.append(button("", guide, "flat", "help-browser", "Hilfe zur Verbindung (F1)"))
-        actions.append(button("Verbindung testen", lambda: submit(True)))
+        actions.append(button("", guide, "flat", "help-browser", tr("Hilfe zur Verbindung (F1)")))
+        actions.append(button(tr("Verbindung testen"), lambda: submit(True)))
         actions.append(Gtk.Box(hexpand=True))
-        actions.append(button("Abbrechen", window.destroy))
-        actions.append(button("Speichern", lambda: submit(False), "primary"))
+        actions.append(button(tr("Abbrechen"), window.destroy))
+        actions.append(button(tr("Speichern"), lambda: submit(False), "primary"))
         window.connect("close-request", lambda _: self.busy)
         window.present()
 
@@ -764,14 +788,14 @@ class Transfer(Gtk.Application):
                     p["key"] = fingerprint
                     self.open_server(p, ready, failure, parent)
                 msg = Gtk.Label(label=f'{p["host"]}:{p["port"]}\n\n{fingerprint}\n\n'
-                                      'Bitte mit dem Fingerabdruck des Anbieters vergleichen.',
+                                      + tr('Bitte mit dem Fingerabdruck des Anbieters vergleichen.'),
                                 selectable=True, wrap=True)
-                w = self.dialog("SSH-Schlüssel prüfen", msg, "Schlüssel vertrauen", trust,
-                                lambda: failure(b.Problem("Schlüssel nicht bestätigt.")))
+                w = self.dialog(tr("SSH-Schlüssel prüfen"), msg, tr("Schlüssel vertrauen"), trust,
+                                lambda: failure(b.Problem(tr("Schlüssel nicht bestätigt."))))
                 if parent:
                     w.set_transient_for(parent)
             elif p["protocol"] == "SMB" and isinstance(exc, OSError):
-                failure(b.Problem("NAS nicht erreichbar oder Zugriff verweigert. Bitte Adresse, Freigabe, Startordner und Anmeldung prüfen."))
+                failure(b.Problem(tr("NAS nicht erreichbar oder Zugriff verweigert. Bitte Adresse, Freigabe, Startordner und Anmeldung prüfen.")))
             else:
                 failure(exc)
         self.run_job(work, ready, error)
@@ -782,9 +806,9 @@ class Transfer(Gtk.Application):
         self.remote = self.profile = None
         self.right.reset()
         self.selector.set_sensitive(True)
-        self.link.set_label("Verbinden")
+        self.link.set_label(tr("Verbinden"))
         self.dot.remove_css_class("connected")
-        self.state.set_text("Getrennt")
+        self.state.set_text(tr("Getrennt"))
         self.protocol.set_text("")
         self.lock.set_visible(False)
         self.arrows.set_sensitive(False)
@@ -794,22 +818,22 @@ class Transfer(Gtk.Application):
     def toggle(self):
         if self.remote:
             self.disconnect()
-            self.info("Getrennt")
+            self.info(tr("Getrennt"))
             return
         uid = self.current()
         if not uid:
             return
-        self.info("Verbindung wird aufgebaut …")
+        self.info(tr("Verbindung wird aufgebaut …"))
         def loaded(p):
             pinned = p.get("key")
             def ready(data):
                 remote, items = data
                 def display(_):
                     self.remote, self.profile = remote, p
-                    self.link.set_label("Trennen")
+                    self.link.set_label(tr("Trennen"))
                     self.selector.set_sensitive(False)
                     self.dot.add_css_class("connected")
-                    self.state.set_text("Verbunden")
+                    self.state.set_text(tr("Verbunden"))
                     self.lock.set_visible(p["protocol"] != "SMB")
                     self.protocol.set_text("SMB · " + p["share"] if p["protocol"] == "SMB"
                                            else remote.endpoint if p["protocol"] == "GitHub" else p["protocol"])
@@ -818,7 +842,7 @@ class Transfer(Gtk.Application):
                     self.protocol.set_tooltip_text(self.protocol.get_text())
                     self.arrows.set_sensitive(True)
                     self.right.show_items(p["folder"], items)
-                    self.info("Bereit")
+                    self.info(tr("Bereit"))
                     if self.args:
                         self.send(True, self.args.source, self.args.target)
                     else:
@@ -850,13 +874,13 @@ class Transfer(Gtk.Application):
         sources = sources or origin.selected()
         target = dest.cwd if target is None else target
         if not sources:
-            self.info("Bitte Dateien oder Ordner auswählen.")
+            self.info(tr("Bitte Dateien oder Ordner auswählen."))
             return
         self.retry_job = upload, sources, target
         self.retry.set_visible(False)
         self.progress.set_fraction(0)
         self.speed.set_text("")
-        self.info("Dateien werden geprüft …")
+        self.info(tr("Dateien werden geprüft …"))
         self.details.set_text("\n".join(sources))
         def error(exc):
             self.retry.set_visible(True)
@@ -866,7 +890,7 @@ class Transfer(Gtk.Application):
             files = [a for a in actions if not a.item.folder]
             total = sum(a.item.size for a in files)
             replace = sum(a.previous is not None for a in actions)
-            lines = [("Ersetzen" if a.previous else "Neu") + "    " + a.src + "  →  " + a.dst
+            lines = [(tr("Ersetzen") if a.previous else tr("Neu")) + "    " + a.src + "  →  " + a.dst
                      for a in actions]
             self.details.set_text("\n".join(lines))
             content = box(True, 12)
@@ -879,17 +903,17 @@ class Transfer(Gtk.Application):
                                      wrap_mode=Pango.WrapMode.WORD_CHAR, selectable=True))
             git_upload = upload and self.profile["protocol"] == "GitHub"
             if git_upload:
-                content.append(Gtk.Label(label="Ein Commit für alle Dateien. Prüfe auch versteckte Dateien und mögliche Zugangsdaten.",
+                content.append(Gtk.Label(label=tr("Ein Commit für alle Dateien. Prüfe auch versteckte Dateien und mögliche Zugangsdaten."),
                                          xalign=0, wrap=True, max_width_chars=62))
-            content.append(label(f"{len(files)} Dateien  ·  {size(total)}  ·  {replace} ersetzen"))
+            content.append(label(tr('{count} Dateien  ·  {size}  ·  {replace} ersetzen').format(count=len(files), size=size(total), replace=replace)))
             scroll = Gtk.ScrolledWindow(min_content_height=170, min_content_width=560)
             listing = label("\n".join(lines))
             listing.set_selectable(True)
             scroll.set_child(listing)
             content.append(scroll)
             def declined():
-                self.info("Abgebrochen")
-                self.details.set_text("Keine ausstehenden Dateien")
+                self.info(tr("Abgebrochen"))
+                self.details.set_text(tr("Keine ausstehenden Dateien"))
                 if self.args:
                     self.finish("cancelled")
             def approved():
@@ -910,33 +934,33 @@ class Transfer(Gtk.Application):
                     GLib.idle_add(paint)
                 def success(_):
                     self.progress.set_fraction(1)
-                    self.info(f"Abgeschlossen · {len(files)} Dateien · {size(total)}")
+                    self.info(tr('Abgeschlossen · {count} Dateien · {size}').format(count=len(files), size=size(total)))
                     self.speed.set_text("")
-                    self.details.set_text("Keine ausstehenden Dateien")
+                    self.details.set_text(tr("Keine ausstehenden Dateien"))
                     if self.args:
                         self.finish("ok")
                     else:
                         dest.refresh()
                 self.run_job(lambda: b.execute(self.remote, upload, actions, self.stop, update),
                              success, error, True)
-            self.dialog("Upload bestätigen" if upload else "Download bestätigen", content,
-                        "Commit erstellen" if git_upload else "Hochladen" if upload else "Herunterladen",
+            self.dialog(tr("Upload bestätigen") if upload else tr("Download bestätigen"), content,
+                        tr("Commit erstellen") if git_upload else tr("Hochladen") if upload else tr("Herunterladen"),
                         approved, declined)
         self.run_job(lambda: b.review(self.remote, upload, sources, target, self.stop),
                      reviewed, error, True)
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="transfer", description="Transfer – SFTP, FTPS, NAS (SMB), GitHub und Nextcloud")
+    parser = argparse.ArgumentParser(prog="transfer", description=tr("Transfer – SFTP, FTPS, NAS (SMB), GitHub und Nextcloud"))
     parser.add_argument("--version", action="version", version=f"Transfer {VERSION}")
     commands = parser.add_subparsers(dest="command")
-    upload = commands.add_parser("upload", help="Upload zur Bestätigung vorlegen")
+    upload = commands.add_parser("upload", help=tr("Upload zur Bestätigung vorlegen"))
     upload.add_argument("--profile", required=True)
     upload.add_argument("--source", required=True, action="append", type=os.path.abspath)
     upload.add_argument("--target", required=True)
     args = parser.parse_args()
     if not Gdk.Display.get_default():
-        print(json.dumps({"status": "error", "message": "Grafische Sitzung erforderlich."}))
+        print(json.dumps({"status": "error", "message": tr("Grafische Sitzung erforderlich.")}))
         return 1
     GLib.set_prgname(APP)
     app = Transfer(args if args.command else None)

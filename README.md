@@ -4,30 +4,36 @@
 
 Einfacher Dateiübertragungsclient für Linux mit SFTP, FTPS, NAS, GitHub und Nextcloud.
 
-**[Release 0.5.2](https://github.com/ASCYRO/Transfer/releases/tag/v0.5.2)** · [Installation](#installation) · [Bilder](#bilder) · [Pakete bauen](#pakete-bauen) · [Tests](#tests)
+**[Release 0.6.0](https://github.com/ASCYRO/Transfer/releases/tag/v0.6.0)** · [Installation](#installation) · [Bilder](#bilder) · [Pakete bauen](#pakete-bauen) · [Tests](#tests)
 
 Transfer zeigt links deine lokalen Dateien und rechts den verbundenen Server. Wähle Dateien oder Ordner aus und ziehe sie in die andere Spalte. Vor dem Start siehst du, was neu hinzukommt und welche Dateien ersetzt werden. Jeden Upload bestätigst du im Programm.
 
 ![Lokale Dateien und SFTP-Server in Transfer](docs/images/transfer-hell.png)
 
+## Sprache
+
+Transfer 0.6.0 übernimmt standardmäßig die Systemsprache. Wähle im Menü **Sprache / Language**, dann **Deutsch**, **English** oder **System**. Speichere die Auswahl und öffne Transfer erneut. Die Oberfläche und die durchsuchbare Offline-Hilfe verwenden dieselbe Sprache. Im Verbindungsdialog öffnet **F1** die passende Anleitung.
+
+![Sprachwahl in Transfer](docs/images/transfer-language.png)
+
 ## Installation
 
 Transfer läuft als eigenständige Linux-Anwendung. Die Links in der Tabelle laden das passende Paket direkt aus dem GitHub-Release herunter. Die Pakete sind lokale Builds ohne separate Paketsignatur und ohne eigene Updatequelle.
 
-| System | Download für Version 0.5.2 |
+| System | Download für Version 0.6.0 |
 | --- | --- |
-| Debian und Ubuntu | [DEB herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/ascyro-transfer_0.5.2-1_all.deb) |
-| Fedora | [RPM herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/ascyro-transfer-0.5.2-1.noarch.rpm) |
-| Weitere Linux-Distributionen | [TAR.XZ mit Installationsskript herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/transfer-0.5.2.tar.xz) |
+| Debian und Ubuntu | [DEB herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/ascyro-transfer_0.6.0-1_all.deb) |
+| Fedora | [RPM herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/ascyro-transfer-0.6.0-1.noarch.rpm) |
+| Weitere Linux-Distributionen | [TAR.XZ mit Installationsskript herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/transfer-0.6.0.tar.xz) |
 
-Lade [SHA256SUMS](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/SHA256SUMS) in denselben Ordner. Mit `sha256sum --ignore-missing -c SHA256SUMS` prüfst du die heruntergeladenen Dateien. Verwende bei Updates möglichst dieselbe Installationsart.
+Lade [SHA256SUMS](https://github.com/ASCYRO/Transfer/releases/download/v0.6.0/SHA256SUMS) in denselben Ordner. Mit `sha256sum --ignore-missing -c SHA256SUMS` prüfst du die heruntergeladenen Dateien. Verwende bei Updates möglichst dieselbe Installationsart.
 
 ## Debian und Ubuntu mit passenden Abhängigkeiten
 
 Öffne im Ordner der heruntergeladenen Datei ein Terminal und installiere das DEB mit APT. Dabei löst APT die Abhängigkeiten auf.
 
 ```sh
-sudo apt install ./ascyro-transfer_0.5.2-1_all.deb
+sudo apt install ./ascyro-transfer_0.6.0-1_all.deb
 ```
 
 Entfernen mit `sudo apt remove ascyro-transfer`.
@@ -35,7 +41,7 @@ Entfernen mit `sudo apt remove ascyro-transfer`.
 ## Fedora
 
 ```sh
-sudo dnf install ./ascyro-transfer-0.5.2-1.noarch.rpm
+sudo dnf install ./ascyro-transfer-0.6.0-1.noarch.rpm
 ```
 
 Entfernen mit `sudo dnf remove ascyro-transfer`. Das RPM verwendet Fedora-Paketnamen.
@@ -45,8 +51,8 @@ Entfernen mit `sudo dnf remove ascyro-transfer`. Das RPM verwendet Fedora-Paketn
 Vorausgesetzt werden Python ab 3.11 unter `/usr/bin/python3`, PyGObject, GTK 4 ab 4.8, libsecret mit GObject-Introspection, Paramiko ab 2.12, CA-Zertifikate, SVG-Unterstützung und Adwaita-Symbole. In der grafischen D-Bus-Sitzung muss ein entsperrbarer Secret Service verfügbar sein, etwa GNOME Keyring. Ein vollständiger GNOME-Desktop ist nicht erforderlich.
 
 ```sh
-tar -xf transfer-0.5.2.tar.xz
-cd transfer-0.5.2
+tar -xf transfer-0.6.0.tar.xz
+cd transfer-0.6.0
 ./install-user.sh
 ```
 

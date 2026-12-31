@@ -29,7 +29,7 @@ Architecture: all
 Section: net
 Priority: optional
 Maintainer: Mario Gerloff <maintainer@ascyro.org>
-Homepage: https://ascyro.de/
+Homepage: https://ascyro.de/transfer.html
 Depends: python3 (>= 3.11), python3-gi, gir1.2-gtk-4.0 (>= 4.8), gir1.2-secret-1, python3-paramiko (>= 2.12), python3-smbc, ca-certificates, librsvg2-common, adwaita-icon-theme
 Recommends: gnome-keyring
 X-Ascyro-Name: Transfer
@@ -38,7 +38,7 @@ X-Ascyro-Icon: $id
 X-Ascyro-Category: Network
 Description: Transfer – Dateien über SFTP, FTPS, SMB, GitHub oder Nextcloud übertragen
  Lokale Ordner, NAS-Freigaben und Serverordner vergleichen, Serverprofile mit Secret Service
- speichern und jeden Upload im Fenster bestätigen. Die integrierte Offline-Hilfe
+ speichern und jeden Upload im Fenster bestätigen. Die Oberfläche und Offline-Hilfe sind auf Deutsch und Englisch verfügbar. Die Hilfe
  erklärt Verbindungen, Übertragungen und Fehlerbehebung. Transfer prüft gespeicherte Profile im Schlüsselbund. Der Verbindungstest
  zeigt den Fortschritt und meldet Lesezugriff oder Fehler direkt im Dialog.
 META
