@@ -14,7 +14,7 @@ appstreamcli validate --no-net "$id.metainfo.xml"
 files=()
 src=transfer-$version
 mkdir "$work/$src"
-install -m644 *.py *.svg *.css *.desktop *.metainfo.xml README.md transfer.spec "$work/$src/"
+install -m644 *.py *.svg *.css *.desktop *.metainfo.xml README.md LICENSE transfer.spec "$work/$src/"
 install -m755 *.sh transfer "$work/$src/"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" -C "$work" -cJf "$out/$src.tar.xz" "$src"
 files+=("$src.tar.xz")

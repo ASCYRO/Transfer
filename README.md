@@ -139,3 +139,9 @@ openssl, xauth und xvfb. Die Ansichten mit Beispieldaten werden unter
 ## Projekt
 
 ASCYRO, Mario Gerloff · [Transfer für Linux](https://ascyro.de/transfer.html)
+
+## Lizenz
+
+Transfer steht unter der [MIT-Lizenz](LICENSE). Du kannst das Programm nutzen, verändern und weitergeben. Behalte dabei den Urheberrechtsvermerk und den Lizenztext bei. Für die AppStream-Metadaten gilt CC0-1.0. Externe Abhängigkeiten behalten ihre jeweiligen Lizenzen.
+
+Copyright © 2026 Mario Gerloff

@@ -2,6 +2,7 @@
 <component type="desktop-application">
   <id>org.ascyro.Transfer</id>
   <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
   <name>Transfer</name>
   <summary>Transfer files and test server, NAS and cloud connections</summary>
   <summary xml:lang="de">Dateien übertragen und Verbindungen zu Servern, NAS und Cloud testen</summary>

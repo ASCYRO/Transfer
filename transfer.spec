@@ -3,7 +3,7 @@ Version:        0.5.2
 Release:        1
 Summary:        Two-pane SFTP, FTPS, SMB, GitHub and Nextcloud file transfer
 Summary(de):    Dateien zwischen Rechner, NAS, Server, GitHub und Nextcloud übertragen
-License:        LicenseRef-Unspecified
+License:        MIT
 URL:            https://ascyro.de/
 BuildArch:      noarch
 Source0:        transfer-%{version}.tar.xz

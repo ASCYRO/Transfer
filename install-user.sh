@@ -16,7 +16,7 @@ fi
 /usr/bin/python3 -I check.py
 /usr/bin/python3 -I main.py --version
 install -d "$dest" "$base/bin" "$data/applications"
-install -m644 backend.py main.py help_view.py cloud.py style.css style-dark.css *.svg "$dest/"
+install -m644 backend.py main.py help_view.py cloud.py LICENSE style.css style-dark.css *.svg "$dest/"
 install -m755 uninstall-user.sh "$dest/"
 install -Dm644 "$id.svg" "$data/icons/hicolor/scalable/apps/$id.svg"
 install -Dm644 "$id.metainfo.xml" "$data/metainfo/$id.metainfo.xml"
