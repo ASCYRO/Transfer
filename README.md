@@ -1,4 +1,7 @@
 # Transfer
+
+**Deutsch** · [English](README.en.md)
+
 Einfacher Dateiübertragungsclient für Linux mit SFTP, FTPS, NAS, GitHub und Nextcloud.
 
 **[Release 0.5.2](https://github.com/ASCYRO/Transfer/releases/tag/v0.5.2)** · [Installation](#installation) · [Bilder](#bilder) · [Pakete bauen](#pakete-bauen) · [Tests](#tests)
