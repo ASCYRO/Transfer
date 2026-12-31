@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+<linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f8fafc"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#92d9ff"/><stop offset="1" stop-color="#2888d4"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#dfe9f3"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ff911b"/><stop offset="1" stop-color="#f26900"/></linearGradient>
+</defs>
+<rect x="14" y="21" width="228" height="228" rx="54" fill="#263951" opacity=".16"/>
+<rect x="14" y="14" width="228" height="228" rx="54" fill="url(#tile)" stroke="#dce2e9" stroke-width="2"/>
+<path d="M37 178V65Q37 49 53 49H98L119 68H202Q219 68 219 85V178Z" fill="url(#blue)"/>
+<rect x="37" y="87" width="182" height="119" rx="16" fill="url(#paper)" stroke="#d4e0ea" stroke-width="2"/>
+<path d="M73 122H181L160 102M181 122L160 142M183 170H75L96 150M75 170L96 190" fill="none" stroke="url(#orange)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

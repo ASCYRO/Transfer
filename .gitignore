@@ -1,0 +1,10 @@
+__pycache__/
+transfer-screen.png
+*.py[cod]
+.venv/
+dist/
+build/
+qa/
+.env
+.env.*
+.transfer-*

@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<component type="desktop-application">
+  <id>org.ascyro.Transfer</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <name>Transfer</name>
+  <summary>Transfer files and test server, NAS and cloud connections</summary>
+  <summary xml:lang="de">Dateien übertragen und Verbindungen zu Servern, NAS und Cloud testen</summary>
+  <developer id="de.ascyro">
+    <name>ASCYRO, Mario Gerloff</name>
+  </developer>
+  <description>
+    <p>Open Nextcloud over WebDAV or choose a GitHub repository and branch. Download files or review multiple changes and publish them in a single commit.</p>
+    <p xml:lang="de">Öffne deine Nextcloud über WebDAV oder wähle auf GitHub ein Repository und einen Branch. Lade Dateien herunter oder fasse mehrere Änderungen nach deiner Bestätigung in einem Commit zusammen.</p>
+    <p>Save your NAS as an SMB profile with a share and a starting folder. Credentials are stored in the keyring. Select the profile to open the share alongside your local files.</p>
+    <p xml:lang="de">Speichere dein NAS als SMB-Verbindung mit Freigabe und Startordner. Die Zugangsdaten liegen im Schlüsselbund. Wähle das Profil, um die Freigabe direkt neben deinen lokalen Dateien zu öffnen.</p>
+    <p>You can also use SFTP and explicit FTPS. Review new and replaced files before approving each upload, including transfers started from the command line.</p>
+    <p xml:lang="de">Auch SFTP und explizites FTPS stehen zur Auswahl. Prüfe vor jedem Upload, welche Dateien hinzukommen oder ersetzt werden. Das gilt auch für Aufträge aus der Befehlszeile.</p>
+    <p>Press F1 to search the built-in offline guide in German. When setting up a connection, F1 opens the instructions for the selected protocol.</p>
+    <p xml:lang="de">Mit F1 öffnest du die durchsuchbare Offline-Hilfe. Beim Einrichten einer Verbindung führt sie direkt zur Anleitung für das gewählte Protokoll.</p>
+    <p>The connection test shows progress in the editor. A green message confirms read access to the starting folder. A red message explains what to check if the test fails. Transfer reads back the profile from the keyring to confirm that it was saved.</p>
+    <p xml:lang="de">Der Verbindungstest zeigt den Fortschritt direkt im Dialog. Ein grüner Hinweis bestätigt den Lesezugriff auf den Startordner. Bei einem Fehler erklärt eine rote Meldung, was du prüfen kannst. Nach dem Speichern liest Transfer das Profil zur Kontrolle aus dem Schlüsselbund zurück.</p>
+  </description>
+  <launchable type="desktop-id">org.ascyro.Transfer.desktop</launchable>
+  <url type="homepage">https://ascyro.de/</url>
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+  <keywords>
+    <keyword>SFTP</keyword>
+    <keyword>FTPS</keyword>
+    <keyword>SSH</keyword>
+    <keyword>TLS</keyword>
+    <keyword>Upload</keyword>
+    <keyword>Download</keyword>
+    <keyword>SMB</keyword>
+    <keyword>NAS</keyword>
+    <keyword>Samba</keyword>
+    <keyword>Network share</keyword>
+    <keyword>Offline help</keyword>
+    <keyword xml:lang="de">Offline-Hilfe</keyword>
+    <keyword>GitHub</keyword>
+    <keyword>Repository</keyword>
+    <keyword>Branch</keyword>
+    <keyword>Commit</keyword>
+    <keyword>Nextcloud</keyword>
+    <keyword>WebDAV</keyword>
+    <keyword>Connection test</keyword>
+    <keyword xml:lang="de">Verbindungstest</keyword>
+    <keyword xml:lang="de">Profil speichern</keyword>
+    <keyword>Save profile</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Choose a GitHub repository and branch</caption>
+      <caption xml:lang="de">GitHub-Repository und Branch auswählen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-github.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The connection test confirms read access</caption>
+      <caption xml:lang="de">Der Verbindungstest bestätigt den Lesezugriff</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-test.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Connect to Nextcloud with an app password</caption>
+      <caption xml:lang="de">Nextcloud mit einem App-Passwort verbinden</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-nextcloud.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Set up a NAS share and starting folder</caption>
+      <caption xml:lang="de">Eine NAS-Freigabe mit Startordner einrichten</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-nas.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Monitor an upload to a NAS in dark mode</caption>
+      <caption xml:lang="de">Einen Upload zum NAS im Dunkelmodus verfolgen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-dunkel.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Compare local files and an SFTP server</caption>
+      <caption xml:lang="de">Lokale Dateien und SFTP-Server vergleichen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-hell.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Open the getting started guide with F1</caption>
+      <caption xml:lang="de">Mit F1 die ersten Schritte in Transfer nachlesen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-hilfe.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search the guide for NAS shares</caption>
+      <caption xml:lang="de">In der Hilfe nach einer NAS-Freigabe suchen</caption>
+      <image type="source">https://ascyro.de/updates/appstream/transfer-hilfe-nas.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>transfer</binary>
+  </provides>
+</component>

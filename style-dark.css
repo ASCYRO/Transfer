@@ -1,0 +1,41 @@
+window.transfer, .transfer dialog {background:#2a3038; color:#f7f8fa; font: 15px Inter, Cantarell, "Noto Sans", sans-serif;}
+.transfer headerbar {background:#2a3038; border-bottom:1px solid #434b55; min-height:58px; box-shadow:none; color:#f7f8fa;}
+.brand {font-size:23px; font-weight:800;}
+.heading {font-size:19px; font-weight:800;}
+.transfer button, .transfer entry, .transfer passwordentry {background:#2a3038; color:#f7f8fa; border:1px solid #434b55; box-shadow:none; border-radius:9px; min-height:29px; padding:4px 11px;}
+.transfer button:hover {background:#4b2c1d; border-color:#ff7600;}
+.transfer button:disabled {opacity:.53;}
+.transfer button.flat, .transfer button.titlebutton, .transfer windowcontrols button {border:none; background:transparent;}
+.transfer button.flat:hover, .transfer windowcontrols button:hover {background:#363e48;}
+.transfer button.primary {background:#ff7600; color:#20242a; font-weight:700; border-color:#f77200;}
+.transfer button.primary:hover {background:#e66600;}
+.transfer button.arrow {min-width:42px; min-height:44px; padding:0; font-size:23px;}
+.panel {background:#2a3038; border:1px solid #434b55; border-radius:13px; padding:13px;}
+.crumb {background:#303740; border:1px solid #434b55; border-radius:9px; padding:1px 5px;}
+.crumb button {min-height:23px; padding:3px 6px;}
+.transfer list {background:#2a3038; color:#f7f8fa;}
+.transfer row {border-bottom:1px solid #434b55; padding:9px 7px; border-left:3px solid transparent;}
+.transfer row:hover {background:#303740;}
+.transfer row:selected {background:#4b2c1d; color:#f7f8fa; border-left-color:#ff7600; border-radius:7px;}
+.colhead {font-weight:600; padding:6px 7px 7px 10px; border-bottom:1px solid #434b55;}
+.muted {color:#b9c3cf; font-size:14px;}
+.connected {color:#79c998;}
+.transfer separator {background:#434b55;}
+.transfer progressbar trough {background:#434b55; border:none; min-height:9px;}
+.transfer progressbar progress {background:#ff7600; border:none; min-height:9px;}
+.transfer .footer {background-image:url("harz-dark.svg"); background-size:100% 100%; background-repeat:no-repeat;}
+.transfer .error {color:#ffb980;}
+.transfer progressbar progress {min-width:2px;}
+
+/* Use the dark ASCYRO palette for secondary surfaces and menus. */
+popover, popover contents, menu, dialog { background-color: #2a3038; color: #f7f8fa; }
+window.transfer-dialog {border:1px solid #525d6b; border-radius:14px;}
+.transfer .guide-heading {font-size:17px; font-weight:700;}
+.transfer .guide-code {font-family:monospace; padding:12px; border-radius:8px; background:alpha(#ff7600,.10);}
+.transfer searchentry {color:#f7f8fa; background:#303740; border:1px solid #525d6b; border-radius:10px;}
+
+.transfer .test-status {padding:10px 12px; border-radius:10px; border:1px solid alpha(currentColor,.28); background:alpha(currentColor,.08);}
+.transfer .test-heading {font-weight:700; font-size:16px;}
+.transfer .test-status.pending {color:#ffbd82;}
+.transfer .test-status.passed {color:#86e6ab;}
+.transfer .test-status.failed {color:#ffa49d;}

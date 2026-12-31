@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Transfer
+GenericName=File transfer client
+GenericName[de]=Dateiübertragung
+Comment=Transfer files and folders over SFTP, FTPS, SMB, GitHub or Nextcloud
+Comment[de]=Dateien und Ordner per SFTP, FTPS, SMB, GitHub oder Nextcloud übertragen
+Exec=transfer
+Icon=org.ascyro.Transfer
+Categories=Network;FileTransfer;
+Keywords=GitHub;Repository;Nextcloud;WebDAV;NAS;SMB;Samba;FTP;SFTP;FTPS;Server;Upload;Download;SSH;TLS;
+Keywords[de]=GitHub;Repository;Nextcloud;WebDAV;NAS;SMB;Samba;FTP;SFTP;FTPS;Server;Hochladen;Herunterladen;Schlüsselbund;SSH;TLS;
+Terminal=false
+StartupWMClass=org.ascyro.Transfer
