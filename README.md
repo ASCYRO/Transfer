@@ -1,7 +1,7 @@
 # Transfer
 Einfacher Dateiübertragungsclient für Linux mit SFTP, FTPS, NAS, GitHub und Nextcloud.
 
-**[Release 0.5.2](https://github.com/Burgbaer/Transfer/releases/tag/v0.5.2)** · [Installation](#installation) · [Bilder](#bilder) · [Pakete bauen](#pakete-bauen) · [Tests](#tests)
+**[Release 0.5.2](https://github.com/ASCYRO/Transfer/releases/tag/v0.5.2)** · [Installation](#installation) · [Bilder](#bilder) · [Pakete bauen](#pakete-bauen) · [Tests](#tests)
 
 Transfer zeigt links deine lokalen Dateien und rechts den verbundenen Server. Wähle Dateien oder Ordner aus und ziehe sie in die andere Spalte. Vor dem Start siehst du, was neu hinzukommt und welche Dateien ersetzt werden. Jeden Upload bestätigst du im Programm.
 
@@ -13,11 +13,11 @@ Transfer läuft als eigenständige Linux-Anwendung. Die Links in der Tabelle lad
 
 | System | Download für Version 0.5.2 |
 | --- | --- |
-| Debian und Ubuntu | [DEB herunterladen](https://github.com/Burgbaer/Transfer/releases/download/v0.5.2/ascyro-transfer_0.5.2-1_all.deb) |
-| Fedora | [RPM herunterladen](https://github.com/Burgbaer/Transfer/releases/download/v0.5.2/ascyro-transfer-0.5.2-1.noarch.rpm) |
-| Weitere Linux-Distributionen | [TAR.XZ mit Installationsskript herunterladen](https://github.com/Burgbaer/Transfer/releases/download/v0.5.2/transfer-0.5.2.tar.xz) |
+| Debian und Ubuntu | [DEB herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/ascyro-transfer_0.5.2-1_all.deb) |
+| Fedora | [RPM herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/ascyro-transfer-0.5.2-1.noarch.rpm) |
+| Weitere Linux-Distributionen | [TAR.XZ mit Installationsskript herunterladen](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/transfer-0.5.2.tar.xz) |
 
-Lade [SHA256SUMS](https://github.com/Burgbaer/Transfer/releases/download/v0.5.2/SHA256SUMS) in denselben Ordner. Mit `sha256sum --ignore-missing -c SHA256SUMS` prüfst du die heruntergeladenen Dateien. Verwende bei Updates möglichst dieselbe Installationsart.
+Lade [SHA256SUMS](https://github.com/ASCYRO/Transfer/releases/download/v0.5.2/SHA256SUMS) in denselben Ordner. Mit `sha256sum --ignore-missing -c SHA256SUMS` prüfst du die heruntergeladenen Dateien. Verwende bei Updates möglichst dieselbe Installationsart.
 
 ## Debian und Ubuntu mit passenden Abhängigkeiten
 
